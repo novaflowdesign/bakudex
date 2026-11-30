@@ -230,7 +230,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 ## Kolejność implementacji
 1. ✅ Projekt Vite + Supabase, auth, migracje schematu, seed serii i odcinków.
 2. ✅ Funkcje `computeProgress` + testy jednostkowe.
-3. Ekrany: Serie → Seria → Odcinek (dodawanie wystąpień).
+3. ✅ Ekrany: Serie → Seria → Odcinek (dodawanie wystąpień).
 4. Dodawanie egzemplarzy i ekran Kolekcja.
 5. Statusy, Ciekawostki, Ulubione, zdjęcia.
 6. ✅ Deploy na GitHub Pages (workflow działa od etapu 1; każdy push na `main` publikuje stronę).
@@ -238,6 +238,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 ## Praca z projektem
 - UI po polsku; kod, nazwy tabel i commity po angielsku.
 - Pracujemy etapami: najpierw plan do akceptacji, potem kod; po etapie podsumowanie i lista rzeczy do sprawdzenia. Niejasności w specyfikacji zgłaszać pytaniem, nie zgadywać.
+- Po ukończeniu zmian od razu commit **i push** na `main` (bez pytania). Użytkownik testuje na produkcji (GitHub Pages, telefon), nie przez `npm run dev`. Po pushu poczekać na wynik deployu (`gh run watch`) i dopiero wtedy podsumować.
 - Routing: `HashRouter` (GitHub Pages nie ma przepisywania adresów). Vite `base: '/bakudex/'` przy buildzie.
 - Logowanie: e-mail + hasło, rejestracja wyłączona, jedno konto założone w panelu Supabase. Klient w trybie PKCE.
 - Klucze: `.env.local` (lokalnie) i GitHub Secrets `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (CI). Tylko anon / publishable key, nigdy `service_role`.
