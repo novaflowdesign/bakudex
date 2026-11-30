@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { CountLabel, ProgressBar } from '../../components/progress'
 import { AttributeTag, VariantThumb } from '../../components/VariantThumb'
+import { VariantSheet } from '../../components/VariantSheet'
 import { useData } from '../../data/dataContext'
 import { attributeInfo, episodeLabel, TYPE_SECTION_LABELS } from '../../lib/labels'
 import { computeProgress } from '../../progress/computeProgress'
@@ -18,6 +19,7 @@ export function EpisodePage() {
   const { data, setEpisodeWatched, addOwnedItem, notify } = useData()
   const [openItem, setOpenItem] = useState<AppearanceView | null>(null)
   const [importOpen, setImportOpen] = useState(false)
+  const [ownedVariant, setOwnedVariant] = useState<string | null>(null)
 
   const series = data.series.find((s) => s.id === seriesId)
   const episode = data.episodes.find((e) => e.series_id === seriesId && e.number === Number(number))
@@ -119,6 +121,7 @@ export function EpisodePage() {
                 item={item}
                 onOpen={() => setOpenItem(item)}
                 onQuickOwn={() => quickOwn(item)}
+                onOpenOwned={() => setOwnedVariant(item.variant.id)}
               />
             ))}
           </ul>
@@ -148,6 +151,7 @@ export function EpisodePage() {
       )}
 
       {openItem && <AppearanceSheet item={openItem} onClose={() => setOpenItem(null)} />}
+      {ownedVariant && <VariantSheet variantId={ownedVariant} onClose={() => setOwnedVariant(null)} />}
       {importOpen && <ImportSheet episodeId={episode.id} onClose={() => setImportOpen(false)} />}
     </section>
   )
@@ -157,11 +161,14 @@ function AppearanceRow({
   item,
   onOpen,
   onQuickOwn,
+  onOpenOwned,
 }: {
   item: AppearanceView
   onOpen: () => void
   /** Only for counted variants; curiosities have no tick. */
   onQuickOwn?: () => void
+  /** Filled tick: opens owned copies (no accidental removal). */
+  onOpenOwned?: () => void
 }) {
   return (
     <li className="appearance">
@@ -177,10 +184,9 @@ function AppearanceRow({
       </button>
       {onQuickOwn &&
         (item.owned ? (
-          // Owned: details of the copy open from here in stage 4. No accidental removal.
-          <span className="tick tick--on" aria-label="Posiadany">
+          <button className="tick tick--on" onClick={onOpenOwned} aria-label="Posiadany: szczegóły egzemplarzy">
             ✓
-          </span>
+          </button>
         ) : (
           <button className="tick" onClick={onQuickOwn} aria-label="Dodaj do kolekcji" />
         ))}

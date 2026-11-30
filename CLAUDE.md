@@ -89,7 +89,7 @@ unique (episode_id, variant_id): ten sam wariant liczy się w odcinku raz.
 |---|---|---|
 | id | uuid pk | |
 | variant_id | uuid fk → variants | może być wariant spoza anime |
-| g_power | int null | informacyjnie |
+| g_power | int null | **nieużywane**: G-power nie jest śledzony (aplikacja służy do kolekcjonowania); kolumna pusta, zostaje w bazie |
 | finish | enum `standard` / `translucent` | informacyjnie, default `standard` |
 | price | numeric(10,2) null | PLN, opcjonalnie |
 | notes | text null | |
@@ -182,10 +182,11 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 ### 3. Odcinek
 - Nagłówek: master set odcinka „X of Y” + pasek.
 - Dodawanie wystąpienia: wyszukiwarka Bakugana z autouzupełnianiem (lub utworzenie nowego) → 6 przycisków atrybutów → gotowe. Cel: kilka sekund na wpis.
+- Druga opcja: „Wklej opis walk” — wklejony tekst z Bakugan wiki, parser (`src/import/parseBrawlText.ts`) wykrywa pary „Atrybut Nazwa” (pomija karty bram typu „Pyrus Normal”), potem lista do zatwierdzenia z oznaczeniem „nowy” / „już w odcinku”. Ręczne dodawanie nie wymaga zatwierdzania.
 - Lista wystąpień liczonych do procentu (miniaturka, nazwa, atrybut):
   - **posiadane**: pełne kolory + zaznaczony tick;
   - **brakujące**: miniaturka w odcieniach szarości (`filter: grayscale(1)`), półprzezroczysta (`opacity` ok. 0.4) + pusty tick;
-  - kliknięcie pustego ticka = szybkie dodanie egzemplarza tego wariantu (G-power, wykończenie, cena do uzupełnienia później); kliknięcie zaznaczonego otwiera szczegóły egzemplarza (bez przypadkowego usuwania).
+  - kliknięcie pustego ticka = szybkie dodanie egzemplarza tego wariantu (wykończenie, cena do uzupełnienia później); kliknięcie zaznaczonego otwiera szczegóły egzemplarza (bez przypadkowego usuwania).
 - Poniżej sekcja **Ciekawostki**: zdjęcie, nazwa, atrybut, notatka.
 - Przełącznik „obejrzany”.
 
@@ -199,9 +200,11 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 - Szczegóły Bakugana: warianty z atrybutami i statusami (do zdobycia / nie wydano / ciekawostka), posiadane egzemplarze, lista odcinków z wystąpieniami, zdjęcia, edycja nazwy i typu. Dex zastępuje osobny ekran katalogu.
 
 ### 5. Kolekcja
-- Siatka miniaturek posiadanych egzemplarzy, filtry: atrybut, typ, wykończenie, G-power, seria.
-- Podsumowanie: liczba egzemplarzy, suma `price`.
-- Przycisk „+” do dodania egzemplarza spoza odcinka.
+- Siatka miniaturek posiadanych egzemplarzy (jeden kafelek = jeden egzemplarz), filtry: atrybut, typ, wykończenie, seria. Sortowanie: najnowsze, nazwa, cena.
+- Filtry: OR w obrębie grupy, AND między grupami. Seria = warianty, które wystąpiły w odcinkach tej serii; opcja „Spoza anime” = warianty bez wystąpień.
+- Podsumowanie (liczone dla przefiltrowanych): liczba egzemplarzy, unikalne warianty, suma `price`.
+- Przycisk „+” do dodania egzemplarza spoza odcinka (wyszukiwarka Bakugana → atrybut → wykończenie, cena, notatka).
+- Kafelek i zaznaczony tick w odcinku otwierają panel wariantu: lista egzemplarzy, edycja, dodanie kolejnego, usunięcie (dwuetapowe; przy ostatnim egzemplarzu ostrzeżenie).
 
 ### 6. Ulubione
 - Podzakładki: **Ulubione** (`is_favorite`) i **Ciekawostki** (ze wszystkich odcinków). Bez procentów.
@@ -231,7 +234,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 1. ✅ Projekt Vite + Supabase, auth, migracje schematu, seed serii i odcinków.
 2. ✅ Funkcje `computeProgress` + testy jednostkowe.
 3. ✅ Ekrany: Serie → Seria → Odcinek (dodawanie wystąpień).
-4. Dodawanie egzemplarzy i ekran Kolekcja.
+4. ✅ Dodawanie egzemplarzy i ekran Kolekcja.
 5. Statusy, Ciekawostki, Ulubione, zdjęcia.
 6. ✅ Deploy na GitHub Pages (workflow działa od etapu 1; każdy push na `main` publikuje stronę).
 

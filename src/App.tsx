@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import { LoginPage } from './auth/LoginPage'
 import { RequireAuth } from './auth/RequireAuth'
 import { AppLayout } from './components/AppLayout'
+import { CollectionPage } from './pages/collection/CollectionPage'
 import { EpisodePage } from './pages/episode/EpisodePage'
 import { Placeholder } from './pages/Placeholder'
 import { SeriesListPage } from './pages/SeriesListPage'
@@ -29,7 +30,7 @@ export default function App() {
             <Route path="series/:seriesId" element={<SeriesPage />} />
             <Route path="series/:seriesId/episode/:number" element={<EpisodePage />} />
             <Route path="dex" element={<Placeholder title="Dex" />} />
-            <Route path="collection" element={<Placeholder title="Kolekcja" />} />
+            <Route path="collection" element={<CollectionPage />} />
             <Route path="favorites" element={<Placeholder title="Ulubione" />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>

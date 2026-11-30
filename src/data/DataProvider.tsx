@@ -2,7 +2,14 @@ import type { PostgrestError } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/authContext'
 import { supabase } from '../lib/supabase'
-import { DataContext, type DataActions, type DataContextValue } from './dataContext'
+import type { Attribute } from '../progress/types'
+import {
+  DataContext,
+  type BakuganRef,
+  type DataActions,
+  type DataContextValue,
+  type OwnedItemFields,
+} from './dataContext'
 import { fetchAllData } from './fetchAll'
 import type { AppData, Appearance, Bakugan, OwnedItem, Variant } from './types'
 
@@ -18,6 +25,93 @@ import type { AppData, Appearance, Bakugan, OwnedItem, Variant } from './types'
 type Write = () => PromiseLike<{ error: PostgrestError | null }>
 
 const now = () => new Date().toISOString()
+
+interface Resolved {
+  variant: Variant
+  newBakugan?: Bakugan
+  newVariant?: Variant
+  /** Inserts for the new rows, in FK order (Bakugan before variant). */
+  writes: Write[]
+}
+
+/** Find-or-create the Bakugan (case-insensitive name) and its variant for `attribute`. */
+function resolveVariant(d: AppData, ref: BakuganRef, attribute: Attribute, userId: string): Resolved | null {
+  const writes: Write[] = []
+  let bakugan: Bakugan | undefined
+  let newBakugan: Bakugan | undefined
+
+  if ('id' in ref) {
+    bakugan = d.bakugans.find((b) => b.id === ref.id)
+  } else {
+    const name = ref.name.trim()
+    bakugan = d.bakugans.find((b) => b.name.toLowerCase() === name.toLowerCase())
+    if (!bakugan && name) {
+      const row: Bakugan = {
+        id: crypto.randomUUID(),
+        user_id: userId,
+        name,
+        type: ref.type,
+        status: 'active',
+        image_path: null,
+        notes: null,
+        created_at: now(),
+      }
+      bakugan = newBakugan = row
+      writes.push(() => supabase.from('bakugans').insert({ id: row.id, name: row.name, type: row.type }))
+    }
+  }
+  if (!bakugan) return null
+
+  const bakuganId = bakugan.id
+  let variant = d.variants.find((v) => v.bakugan_id === bakuganId && v.attribute === attribute)
+  let newVariant: Variant | undefined
+  if (!variant) {
+    const row: Variant = {
+      id: crypto.randomUUID(),
+      user_id: userId,
+      bakugan_id: bakuganId,
+      attribute,
+      status: 'to_collect',
+      image_path: null,
+      is_favorite: false,
+      notes: null,
+      created_at: now(),
+    }
+    variant = newVariant = row
+    writes.push(() => supabase.from('variants').insert({ id: row.id, bakugan_id: bakuganId, attribute }))
+  }
+  return { variant, newBakugan, newVariant, writes }
+}
+
+function withResolved(d: AppData, r: Resolved): AppData {
+  return {
+    ...d,
+    bakugans: r.newBakugan ? [...d.bakugans, r.newBakugan] : d.bakugans,
+    variants: r.newVariant ? [...d.variants, r.newVariant] : d.variants,
+  }
+}
+
+function newOwnedItem(variantId: string, fields: Partial<OwnedItemFields>, userId: string): OwnedItem {
+  return {
+    id: crypto.randomUUID(),
+    user_id: userId,
+    variant_id: variantId,
+    g_power: null, // column kept in DB, not used by the app
+    finish: fields.finish ?? 'standard',
+    price: fields.price ?? null,
+    notes: fields.notes ?? null,
+    image_path: null,
+    created_at: now(),
+  }
+}
+
+const ownedItemInsert = (o: OwnedItem) => ({
+  id: o.id,
+  variant_id: o.variant_id,
+  finish: o.finish,
+  price: o.price,
+  notes: o.notes,
+})
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth()
@@ -89,56 +183,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
     () => ({
       addAppearance({ episodeId, bakugan: ref, attribute }) {
         const d = dataRef.current
-        if (!d) return false
-        const writes: Write[] = []
+        const resolved = d && resolveVariant(d, ref, attribute, userId)
+        if (!d || !resolved) return false
 
-        let bakugan: Bakugan | undefined
-        let newBakugan: Bakugan | undefined
-        if ('id' in ref) {
-          bakugan = d.bakugans.find((b) => b.id === ref.id)
-        } else {
-          const name = ref.name.trim()
-          bakugan = d.bakugans.find((b) => b.name.toLowerCase() === name.toLowerCase())
-          if (!bakugan) {
-            newBakugan = bakugan = {
-              id: crypto.randomUUID(),
-              user_id: userId,
-              name,
-              type: ref.type,
-              status: 'active',
-              image_path: null,
-              notes: null,
-              created_at: now(),
-            }
-            const row = newBakugan
-            writes.push(() =>
-              supabase.from('bakugans').insert({ id: row.id, name: row.name, type: row.type }),
-            )
-          }
-        }
-        if (!bakugan) return false
-
-        let variant = d.variants.find((v) => v.bakugan_id === bakugan.id && v.attribute === attribute)
-        let newVariant: Variant | undefined
-        if (!variant) {
-          newVariant = variant = {
-            id: crypto.randomUUID(),
-            user_id: userId,
-            bakugan_id: bakugan.id,
-            attribute,
-            status: 'to_collect',
-            image_path: null,
-            is_favorite: false,
-            notes: null,
-            created_at: now(),
-          }
-          const row = newVariant
-          writes.push(() =>
-            supabase.from('variants').insert({ id: row.id, bakugan_id: row.bakugan_id, attribute }),
-          )
-        }
-
-        const variantId = variant.id
+        const variantId = resolved.variant.id
         if (d.appearances.some((a) => a.episode_id === episodeId && a.variant_id === variantId)) {
           return false
         }
@@ -151,19 +199,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
           note: null,
           created_at: now(),
         }
-        writes.push(() =>
-          supabase
-            .from('appearances')
-            .insert({ id: appearance.id, episode_id: episodeId, variant_id: variantId }),
-        )
-
-        update((d) => ({
-          ...d,
-          bakugans: newBakugan ? [...d.bakugans, newBakugan] : d.bakugans,
-          variants: newVariant ? [...d.variants, newVariant] : d.variants,
-          appearances: [...d.appearances, appearance],
-        }))
-        enqueue(writes)
+        update((d) => ({ ...withResolved(d, resolved), appearances: [...d.appearances, appearance] }))
+        enqueue([
+          ...resolved.writes,
+          () =>
+            supabase
+              .from('appearances')
+              .insert({ id: appearance.id, episode_id: episodeId, variant_id: variantId }),
+        ])
         return true
       },
 
@@ -196,20 +239,34 @@ export function DataProvider({ children }: { children: ReactNode }) {
         enqueue([() => supabase.from('episodes').update({ title }).eq('id', episodeId)])
       },
 
-      addOwnedItem(variantId) {
-        const item: OwnedItem = {
-          id: crypto.randomUUID(),
-          user_id: userId,
-          variant_id: variantId,
-          g_power: null,
-          finish: 'standard',
-          price: null,
-          notes: null,
-          image_path: null,
-          created_at: now(),
-        }
+      addOwnedItem(variantId, fields = {}) {
+        const item = newOwnedItem(variantId, fields, userId)
         update((d) => ({ ...d, ownedItems: [...d.ownedItems, item] }))
-        enqueue([() => supabase.from('owned_items').insert({ id: item.id, variant_id: variantId })])
+        enqueue([() => supabase.from('owned_items').insert(ownedItemInsert(item))])
+        return item.id
+      },
+
+      addOwnedItemFor({ bakugan: ref, attribute, fields }) {
+        const d = dataRef.current
+        const resolved = d && resolveVariant(d, ref, attribute, userId)
+        if (!resolved) return null
+        const item = newOwnedItem(resolved.variant.id, fields ?? {}, userId)
+        update((d) => ({ ...withResolved(d, resolved), ownedItems: [...d.ownedItems, item] }))
+        enqueue([...resolved.writes, () => supabase.from('owned_items').insert(ownedItemInsert(item))])
+        return resolved.variant.id
+      },
+
+      updateOwnedItem(itemId, patch) {
+        update((d) => ({
+          ...d,
+          ownedItems: d.ownedItems.map((o) => (o.id === itemId ? { ...o, ...patch } : o)),
+        }))
+        enqueue([() => supabase.from('owned_items').update(patch).eq('id', itemId)])
+      },
+
+      removeOwnedItem(itemId) {
+        update((d) => ({ ...d, ownedItems: d.ownedItems.filter((o) => o.id !== itemId) }))
+        enqueue([() => supabase.from('owned_items').delete().eq('id', itemId)])
       },
     }),
     [enqueue, update, userId],
