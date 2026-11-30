@@ -3,7 +3,10 @@ import { AuthProvider } from './auth/AuthProvider'
 import { LoginPage } from './auth/LoginPage'
 import { RequireAuth } from './auth/RequireAuth'
 import { AppLayout } from './components/AppLayout'
+import { EpisodePage } from './pages/episode/EpisodePage'
 import { Placeholder } from './pages/Placeholder'
+import { SeriesListPage } from './pages/SeriesListPage'
+import { SeriesPage } from './pages/SeriesPage'
 import { SettingsPage } from './pages/SettingsPage'
 
 // HashRouter: GitHub Pages has no URL rewrites, so deep links like
@@ -22,7 +25,9 @@ export default function App() {
               </RequireAuth>
             }
           >
-            <Route index element={<Placeholder title="Serie" />} />
+            <Route index element={<SeriesListPage />} />
+            <Route path="series/:seriesId" element={<SeriesPage />} />
+            <Route path="series/:seriesId/episode/:number" element={<EpisodePage />} />
             <Route path="dex" element={<Placeholder title="Dex" />} />
             <Route path="collection" element={<Placeholder title="Kolekcja" />} />
             <Route path="favorites" element={<Placeholder title="Ulubione" />} />
