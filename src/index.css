@@ -723,3 +723,57 @@ textarea {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Import from text */
+.btn--block {
+  display: block;
+  width: 100%;
+}
+.btn--outline {
+  background: transparent;
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+}
+.add-box + .btn--block {
+  margin: -8px 0 16px;
+}
+.import-text {
+  min-height: 160px;
+}
+.sheet {
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+.import-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.import-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+}
+.import-item input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+.import-item--disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.badge-new {
+  color: var(--accent);
+  font-weight: 700;
+}

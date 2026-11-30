@@ -8,6 +8,7 @@ import { computeProgress } from '../../progress/computeProgress'
 import type { BakuganType } from '../../progress/types'
 import { AddAppearance } from './AddAppearance'
 import { AppearanceSheet } from './AppearanceSheet'
+import { ImportSheet } from './ImportSheet'
 import { episodeAppearances, type AppearanceView } from './appearanceView'
 
 const TYPES: BakuganType[] = ['bakugan', 'battle_gear', 'trap']
@@ -16,6 +17,7 @@ export function EpisodePage() {
   const { seriesId, number } = useParams()
   const { data, setEpisodeWatched, addOwnedItem, notify } = useData()
   const [openItem, setOpenItem] = useState<AppearanceView | null>(null)
+  const [importOpen, setImportOpen] = useState(false)
 
   const series = data.series.find((s) => s.id === seriesId)
   const episode = data.episodes.find((e) => e.series_id === seriesId && e.number === Number(number))
@@ -97,6 +99,9 @@ export function EpisodePage() {
       </div>
 
       <AddAppearance episodeId={episode.id} />
+      <button className="btn btn--block btn--outline" onClick={() => setImportOpen(true)}>
+        Wklej opis walk
+      </button>
 
       {view.countedByType.length === 0 && (
         <p className="muted empty">Brak Bakuganów do zebrania w tym odcinku.</p>
@@ -143,6 +148,7 @@ export function EpisodePage() {
       )}
 
       {openItem && <AppearanceSheet item={openItem} onClose={() => setOpenItem(null)} />}
+      {importOpen && <ImportSheet episodeId={episode.id} onClose={() => setImportOpen(false)} />}
     </section>
   )
 }
