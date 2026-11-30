@@ -30,14 +30,16 @@ Każda tabela ma `user_id uuid references auth.users` + RLS `user_id = auth.uid(
 | episode_count | int | znana z góry liczba odcinków |
 | image_path | text null | obrazek na kafelek serii |
 
-Przy utworzeniu serii automatycznie tworzonych jest `episode_count` odcinków (trigger lub logika w aplikacji).
+Odcinki synchronizuje trigger `series_sync_episodes`:
+- utworzenie serii → odcinki 1..`episode_count`;
+- zwiększenie `episode_count` → dokłada brakujące odcinki;
+- zmniejszenie → usuwa końcowe odcinki, ale jest blokowane, jeśli któryś z nich ma wystąpienia.
 
-Seed:
+Seed (zweryfikowane, wpisane do bazy przez `supabase/seed_series.sql`):
 - Battle Brawlers: 52
 - New Vestroia: 52
 - Gundalian Invaders: 39
-
-(liczby do weryfikacji przed seedem)
+- Mechtanium Surge: 46
 
 ### episodes
 | kolumna | typ | uwagi |
@@ -52,7 +54,7 @@ Seed:
 | kolumna | typ | uwagi |
 |---|---|---|
 | id | uuid pk | |
-| name | text | unique per user, słownik do autouzupełniania |
+| name | text | unique per user bez rozróżniania wielkości liter (`lower(name)`), słownik do autouzupełniania |
 | type | enum `bakugan` / `battle_gear` / `trap` | default `bakugan` |
 | status | enum `active` / `not_released` / `curiosity` | default `active`; status całego Bakugana |
 | image_path | text null | ikonka Bakugana (fallback dla wariantów bez zdjęcia) |
@@ -97,6 +99,10 @@ Kilka egzemplarzy tego samego wariantu jest dozwolone. Do procentów liczy się 
 
 **Posiadanie jest globalne**: egzemplarz jest przypięty do wariantu, a nie do odcinka. Gdy dodaję wystąpienie wariantu, który już mam, w nowym odcinku, od razu liczy się jako posiadany. Nie wpisuje się go ponownie.
 
+### Usuwanie
+- Usunięcie Bakugana kasuje jego warianty, a usunięcie wariantu kasuje jego wystąpienia (`on delete cascade`).
+- `owned_items.variant_id` ma `on delete restrict`: wariantu ani Bakugana nie da się usunąć, dopóki istnieje egzemplarz. Chroni to kolekcję przed przypadkowym skasowaniem; najpierw trzeba usunąć egzemplarze.
+
 ## Logika postępu
 
 Główna zasada: użytkownik tylko dodaje posiadane egzemplarze, a wszystkie procenty przeliczają się automatycznie.
@@ -107,18 +113,27 @@ Zakresy i widoczne liczniki (osobno dla każdego typu):
 - **Ogółem**: set (unikalne Bakugany) + zaliczone odcinki ze wszystkich serii.
 - Dodatkowo (informacyjnie, w szczegółach serii): unikalne warianty z anime posiadane / wszystkie, bo jeden drogi wariant może blokować wiele odcinków naraz.
 
+### Udział wariantu w liczeniu
+Status Bakugana i status wariantu łączą się w jeden (`participation()`):
+- `not_released` na którymkolwiek poziomie → wariant wykluczony ze wszystkiego, także z ciekawostek;
+- w przeciwnym razie `curiosity` na którymkolwiek poziomie → ciekawostka;
+- w przeciwnym razie → wariant liczony.
+
 ### Zaliczony odcinek
-- Odcinek jest zaliczony, gdy master set odcinka = 100%.
-- Odcinek obejrzany (`watched`), w którym nie ma żadnych liczonych wariantów (pusty albo same ciekawostki / not_released), jest zaliczony automatycznie.
-- Odcinek nieobejrzany i bez wystąpień nie jest zaliczony.
+Reguły stosowane osobno dla każdego typu:
+- Odcinek z liczonymi wariantami jest zaliczony, gdy master set odcinka = 100% (niezależnie od `watched`).
+- Odcinek bez liczonych wariantów danego typu (pusty, same ciekawostki / not_released albo tylko warianty innego typu) jest zaliczony **wtedy i tylko wtedy, gdy jest obejrzany**.
+- Obejrzany odcinek bez żadnych wystąpień jest zaliczony (a nie „nieuzupełniony”): zaznaczenie obejrzenia oznacza, że wpisywanie jest skończone.
+
+Status odcinka: `unfilled` („nieuzupełniony”) = brak wystąpień jakiegokolwiek typu i nieobejrzany; `completed` = zaliczony; `in_progress` = pozostałe. „Nieuzupełniony” patrzy na wszystkie typy, więc odcinek z samymi Bakuganami w widoku Battle Gear jest „w toku” (albo zaliczony po obejrzeniu), a nie „nieuzupełniony”.
 - Mianownik serii to zawsze `episode_count`, więc procent serii nie spada przy dodawaniu nowych wystąpień w kolejnych odcinkach. Może spaść, gdy dopiszesz brakujący wariant do już zaliczonego odcinka.
 Domyślnie widoczny jest typ `bakugan`. Battle Gear i Trapy mają osobne liczniki.
 
 Wejście: wystąpienia w zakresie → zbiór wariantów V oraz zbiór ich Bakuganów.
 
 ### Set (główny procent: Bakugany)
-- Mianownik: unikalne Bakugany z wystąpień w zakresie, gdzie `bakugan.status = active`.
-- Licznik: te z nich, dla których istnieje **dowolny** egzemplarz tego Bakugana (dowolny atrybut, także spoza anime).
+- Mianownik: unikalne Bakugany, które mają w zakresie co najmniej jeden **liczony** wariant (`variant.status = to_collect` i `bakugan.status = active`). Bakugan widziany w zakresie wyłącznie jako ciekawostka albo `not_released` nie wchodzi do setu.
+- Licznik: te z nich, dla których istnieje **dowolny** egzemplarz tego Bakugana (dowolny atrybut, także spoza anime, także wariantu-ciekawostki lub `not_released`).
 
 ### Master set odcinka (warianty z anime)
 Te same wzory, policzone dla całej serii, dają informacyjny licznik unikalnych wariantów. Master set serii liczony jest w odcinkach (patrz „Zaliczony odcinek”).
@@ -131,15 +146,19 @@ Te same wzory, policzone dla całej serii, dają informacyjny licznik unikalnych
 - Status zmieniany ręcznie: po zakupie użytkownik przełącza na `to_collect` i wariant zaczyna się liczyć.
 
 ### not_released
-- Wyklucza wariant (albo cały Bakugan) ze wszystkich mianowników.
+- Wyklucza wariant (albo cały Bakugan) ze wszystkich mianowników i z ciekawostek. Ma pierwszeństwo przed `curiosity`.
 
 ### Postęp oglądania
 - Seria: `watched` / `episode_count`.
-- Odcinek bez wystąpień: wyświetl „nieuzupełniony” zamiast 0%.
+- Odcinek bez wystąpień i nieobejrzany: wyświetl „nieuzupełniony” zamiast 0%.
 - Uwaga UX: liczba celów rośnie w trakcie oglądania, więc procent kolekcji może spadać. Postęp oglądania pokazywać obok.
 
 ### Implementacja
 Danych jest mało (setki rekordów), więc wystarczy pobrać je raz i liczyć po stronie klienta w czystych, przetestowanych funkcjach (`computeProgress(scope, data)`). Dla funkcji liczących postęp napisać testy jednostkowe (Vitest) dla przypadków z sekcji „Przypadki testowe”.
+
+Zrealizowane w `src/progress/`: `computeProgress(scope, data, type = 'bakugan')`, gdzie `scope` to `episode` / `series` / `overall`. Wejście to wycinki wierszy z bazy (snake_case, bez mapowania). Liczniki mają postać `{ owned, total }`; `percent()` zaokrągla w dół (199/200 → 99%) i zwraca `null` przy `total = 0`.
+
+„Skompletowane” z Dexu jeszcze nie jest zaimplementowane. Do rozstrzygnięcia przy ekranie Dex: czy Bakugan, którego wszystkie warianty z anime są ciekawostkami, jest skompletowany.
 
 ## Ekrany
 Inspiracja: aplikacja Dex do Pokémonów (lista setów z paskami, nagłówek setu z donutem, Pokédex z ikonkami).
@@ -203,15 +222,31 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 6. Bakugan `curiosity` → wypada z setu i master setu, jego warianty trafiają do ciekawostek.
 7. Dwa egzemplarze Mantris Darkus (standard + translucent) → liczą się jako jeden.
 8. Battle Gear nie wpływa na liczniki typu `bakugan`.
-9. Odcinek bez wystąpień → status „nieuzupełniony”.
+9. Odcinek bez wystąpień (nieobejrzany) → status „nieuzupełniony”.
 10. Odcinek 1: Dragonoid Pyrus + Mantris Darkus; posiadam oba → odcinek 100%, master set serii 1/52.
 11. Odcinek obejrzany, bez liczonych wariantów → zaliczony.
 12. Ten sam wariant w odcinkach 1 i 2, posiadam go, a odcinek 2 ma jeszcze jeden nieposiadany wariant → zaliczony tylko odcinek 1.
 
 ## Kolejność implementacji
-1. Projekt Vite + Supabase, auth, migracje schematu, seed serii i odcinków.
-2. Funkcje `computeProgress` + testy jednostkowe.
+1. ✅ Projekt Vite + Supabase, auth, migracje schematu, seed serii i odcinków.
+2. ✅ Funkcje `computeProgress` + testy jednostkowe.
 3. Ekrany: Serie → Seria → Odcinek (dodawanie wystąpień).
 4. Dodawanie egzemplarzy i ekran Kolekcja.
 5. Statusy, Ciekawostki, Ulubione, zdjęcia.
-6. Deploy na GitHub Pages.
+6. ✅ Deploy na GitHub Pages (workflow działa od etapu 1; każdy push na `main` publikuje stronę).
+
+## Praca z projektem
+- UI po polsku; kod, nazwy tabel i commity po angielsku.
+- Pracujemy etapami: najpierw plan do akceptacji, potem kod; po etapie podsumowanie i lista rzeczy do sprawdzenia. Niejasności w specyfikacji zgłaszać pytaniem, nie zgadywać.
+- Routing: `HashRouter` (GitHub Pages nie ma przepisywania adresów). Vite `base: '/bakudex/'` przy buildzie.
+- Logowanie: e-mail + hasło, rejestracja wyłączona, jedno konto założone w panelu Supabase. Klient w trybie PKCE.
+- Klucze: `.env.local` (lokalnie) i GitHub Secrets `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (CI). Tylko anon / publishable key, nigdy `service_role`.
+- Produkcja: https://novaflowdesign.github.io/bakudex/
+
+### Baza (Supabase CLI v3, `npx supabase`)
+- W CLI v3 komendy domyślnie celują w **lokalny** stack (Docker). Do projektu w chmurze trzeba dodać `--remote`. Skrypty w `package.json` już to robią.
+- `npm run db:push`: wysyła nowe migracje z `supabase/migrations/`.
+- `npm run db:types`: regeneruje `src/lib/database.types.ts`; uruchomić po każdej zmianie schematu.
+- `npx supabase db query --remote --read-only "<sql>"`: zapytania tylko do odczytu.
+- Zmiany na produkcyjnej bazie uruchamiane przez agenta wymagają `--yes` i wcześniejszej zgody użytkownika. Przed `db push` zrobić `--dry-run`.
+- Seed serii (`supabase/seed_series.sql`) jest jednorazowy i już wykonany.
