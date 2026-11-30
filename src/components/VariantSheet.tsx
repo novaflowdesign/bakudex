@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useData } from '../data/dataContext'
 import type { OwnedItem } from '../data/types'
 import { attributeInfo } from '../lib/labels'
@@ -65,6 +66,9 @@ export function VariantSheet({ variantId, onClose }: { variantId: string; onClos
               + Dodaj {items.length === 0 ? 'egzemplarz' : 'kolejny egzemplarz'}
             </button>
           </div>
+          <Link className="detail-link" to={`/bakugan/${bakugan.id}`} onClick={onClose}>
+            Szczegóły Bakugana ›
+          </Link>
         </>
       )}
     </BottomSheet>

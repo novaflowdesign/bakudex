@@ -71,7 +71,7 @@ Seed (zweryfikowane, wpisane do bazy przez `supabase/seed_series.sql`):
 | is_favorite | bool default false | zakładka Ulubione |
 | notes | text null | np. "~300 zł na eBayu" |
 
-Wariant tworzony jest automatycznie przy pierwszym wystąpieniu albo pierwszym egzemplarzu danej pary.
+Wariant tworzony jest automatycznie przy pierwszym wystąpieniu albo pierwszym egzemplarzu danej pary. Można go też dodać ręcznie w szczegółach Bakugana („+ Wariant”), np. żeby oznaczyć gwiazdką wariant spoza anime, którego jeszcze nie mam.
 To, że wariant jest „z anime”, wynika z istnienia co najmniej jednego wystąpienia. Nie ma do tego osobnej flagi.
 
 ### appearances
@@ -235,7 +235,10 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 2. ✅ Funkcje `computeProgress` + testy jednostkowe.
 3. ✅ Ekrany: Serie → Seria → Odcinek (dodawanie wystąpień).
 4. ✅ Dodawanie egzemplarzy i ekran Kolekcja.
-5. Statusy, Ciekawostki, Ulubione, zdjęcia.
+5. Statusy, Ciekawostki, Ulubione, zdjęcia — podzielone na:
+   - 5a. ✅ Szczegóły Bakugana (`#/bakugan/:id`: nazwa, typ, status, notatka, warianty ze statusem / gwiazdką / notatką, „+ Wariant”, wystąpienia, usuwanie), szybka zmiana statusu i gwiazdka w panelu wystąpienia, zakładka Ulubione (Ulubione + Ciekawostki).
+   - 5b. Zdjęcia.
+   - 5c. Siatka Dex (Złapane / Skompletowane, filtry, numeracja `#N`) + Ustawienia (liczniki Battle Gear / Trapów, eksport kopii). Dex nie był przypisany do żadnego etapu w pierwotnej kolejności.
 6. ✅ Deploy na GitHub Pages (workflow działa od etapu 1; każdy push na `main` publikuje stronę).
 
 ## Praca z projektem

@@ -268,6 +268,50 @@ export function DataProvider({ children }: { children: ReactNode }) {
         update((d) => ({ ...d, ownedItems: d.ownedItems.filter((o) => o.id !== itemId) }))
         enqueue([() => supabase.from('owned_items').delete().eq('id', itemId)])
       },
+
+      updateBakugan(bakuganId, patch) {
+        update((d) => ({
+          ...d,
+          bakugans: d.bakugans.map((b) => (b.id === bakuganId ? { ...b, ...patch } : b)),
+        }))
+        enqueue([() => supabase.from('bakugans').update(patch).eq('id', bakuganId)])
+      },
+
+      deleteBakugan(bakuganId) {
+        const d = dataRef.current
+        if (!d) return false
+        const variantIds = new Set(d.variants.filter((v) => v.bakugan_id === bakuganId).map((v) => v.id))
+        // The DB blocks this too (owned_items ON DELETE RESTRICT); check first for a clear message.
+        if (d.ownedItems.some((o) => variantIds.has(o.variant_id))) return false
+        update((d) => ({
+          ...d,
+          bakugans: d.bakugans.filter((b) => b.id !== bakuganId),
+          variants: d.variants.filter((v) => !variantIds.has(v.id)),
+          appearances: d.appearances.filter((a) => !variantIds.has(a.variant_id)),
+        }))
+        // Variants and appearances go with it via ON DELETE CASCADE.
+        enqueue([() => supabase.from('bakugans').delete().eq('id', bakuganId)])
+        return true
+      },
+
+      addVariant(bakuganId, attribute) {
+        const d = dataRef.current
+        const resolved = d && resolveVariant(d, { id: bakuganId }, attribute, userId)
+        if (!resolved) return null
+        if (resolved.newVariant) {
+          update((d) => withResolved(d, resolved))
+          enqueue(resolved.writes)
+        }
+        return resolved.variant.id
+      },
+
+      updateVariant(variantId, patch) {
+        update((d) => ({
+          ...d,
+          variants: d.variants.map((v) => (v.id === variantId ? { ...v, ...patch } : v)),
+        }))
+        enqueue([() => supabase.from('variants').update(patch).eq('id', variantId)])
+      },
     }),
     [enqueue, update, userId],
   )

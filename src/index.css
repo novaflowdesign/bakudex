@@ -962,3 +962,160 @@ input[aria-invalid='true'] {
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
   cursor: pointer;
 }
+
+/* ---------------------------------------------------------------------------
+   Bakugan details, statuses, favourites
+--------------------------------------------------------------------------- */
+button.back-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.segmented--small .segmented__item {
+  min-height: 32px;
+  font-size: 0.75rem;
+}
+.sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sheet-row .segmented {
+  flex: 1;
+  margin: 0;
+}
+.star {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.star--on {
+  color: var(--accent);
+}
+.detail-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.bakugan-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 16px;
+}
+.bakugan-head__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.title-btn--left {
+  text-align: left;
+  padding-left: 0;
+  font-size: 1.4rem;
+}
+.variant-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.variant-card {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.variant-card .segmented {
+  margin: 0;
+}
+.variant-card__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.variant-card__attr {
+  flex: 1;
+  font-weight: 700;
+}
+.owned-pill {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.textarea--compact {
+  margin-top: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 16px;
+  background: var(--bg);
+}
+.appear-group {
+  margin-bottom: 12px;
+}
+.ep-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+.ep-chip__dots {
+  display: inline-flex;
+  gap: 2px;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.danger-zone {
+  margin: 32px 0 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.list-top {
+  margin-top: 16px;
+}
+.owned-mark {
+  color: var(--success);
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+a.appearance__main {
+  color: inherit;
+  text-decoration: none;
+}

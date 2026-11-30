@@ -1,0 +1,374 @@
+import { useMemo, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Segmented, StarButton } from '../../components/Segmented'
+import { VariantSheet } from '../../components/VariantSheet'
+import { VariantThumb } from '../../components/VariantThumb'
+import { useData } from '../../data/dataContext'
+import type { Bakugan, Variant } from '../../data/types'
+import {
+  ATTRIBUTES,
+  attributeInfo,
+  BAKUGAN_STATUS_LABELS,
+  TYPE_LABELS,
+  VARIANT_STATUS_LABELS,
+} from '../../lib/labels'
+import { seriesShort } from '../../lists/lists'
+import type { Attribute } from '../../progress/types'
+
+const ATTRIBUTE_ORDER = new Map(ATTRIBUTES.map((a, i) => [a.id, i]))
+
+export function BakuganPage() {
+  const { bakuganId } = useParams()
+  const navigate = useNavigate()
+  const { data, updateBakugan, deleteBakugan, notify } = useData()
+  const [openVariant, setOpenVariant] = useState<string | null>(null)
+  const [addingVariant, setAddingVariant] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
+  const bakugan = data.bakugans.find((b) => b.id === bakuganId)
+
+  const view = useMemo(() => {
+    if (!bakugan) return null
+    const variants = data.variants
+      .filter((v) => v.bakugan_id === bakugan.id)
+      .sort((a, b) => ATTRIBUTE_ORDER.get(a.attribute)! - ATTRIBUTE_ORDER.get(b.attribute)!)
+    const variantById = new Map(variants.map((v) => [v.id, v]))
+    const ownedCount = new Map<string, number>()
+    for (const o of data.ownedItems) {
+      if (variantById.has(o.variant_id)) ownedCount.set(o.variant_id, (ownedCount.get(o.variant_id) ?? 0) + 1)
+    }
+
+    // Episodes with this Bakugan, grouped by series, each with the attributes seen.
+    const episodeById = new Map(data.episodes.map((e) => [e.id, e]))
+    const byEpisode = new Map<string, Set<Attribute>>()
+    for (const a of data.appearances) {
+      const v = variantById.get(a.variant_id)
+      if (!v) continue
+      const set = byEpisode.get(a.episode_id) ?? new Set()
+      set.add(v.attribute)
+      byEpisode.set(a.episode_id, set)
+    }
+    const groups = [...data.series]
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((s) => ({
+        series: s,
+        episodes: [...byEpisode.entries()]
+          .map(([id, attrs]) => ({ episode: episodeById.get(id)!, attrs }))
+          .filter((x) => x.episode && x.episode.series_id === s.id)
+          .sort((a, b) => a.episode.number - b.episode.number),
+      }))
+      .filter((g) => g.episodes.length > 0)
+
+    return { variants, ownedCount, groups }
+  }, [bakugan, data])
+
+  if (!bakugan || !view) return <Navigate to="/" replace />
+  const totalOwned = [...view.ownedCount.values()].reduce((a, b) => a + b, 0)
+  const missingAttributes = ATTRIBUTES.filter((a) => !view.variants.some((v) => v.attribute === a.id))
+  const iconAttribute = view.variants[0]?.attribute ?? 'pyrus'
+
+  return (
+    <section>
+      <button className="back-link" onClick={() => navigate(-1)}>
+        ‹ Wstecz
+      </button>
+
+      <div className="bakugan-head">
+        <VariantThumb name={bakugan.name} attribute={iconAttribute} owned={totalOwned > 0} size={72} />
+        <div className="bakugan-head__main">
+          <NameEditor key={bakugan.id} bakugan={bakugan} />
+          <span className="muted small">
+            {TYPE_LABELS[bakugan.type]} · posiadane egzemplarze: {totalOwned}
+          </span>
+        </div>
+      </div>
+
+      <div className="form">
+        <div className="field">
+          Typ
+          <Segmented
+            label="Typ"
+            value={bakugan.type}
+            options={TYPE_LABELS}
+            onChange={(type) => updateBakugan(bakugan.id, { type })}
+          />
+        </div>
+        <div className="field">
+          Status Bakugana
+          <Segmented
+            label="Status Bakugana"
+            value={bakugan.status}
+            options={BAKUGAN_STATUS_LABELS}
+            onChange={(status) => updateBakugan(bakugan.id, { status })}
+          />
+          <span className="muted small">
+            {bakugan.status === 'curiosity'
+              ? 'Wszystkie warianty trafiają do Ciekawostek i nie liczą się do procentów.'
+              : bakugan.status === 'not_released'
+                ? 'Bakugan nie liczy się nigdzie (ani do procentów, ani do Ciekawostek).'
+                : 'Liczy się do procentów zgodnie ze statusami wariantów.'}
+          </span>
+        </div>
+        <NotesEditor
+          key={`notes-${bakugan.id}`}
+          label="Notatka"
+          value={bakugan.notes}
+          onSave={(notes) => updateBakugan(bakugan.id, { notes })}
+        />
+      </div>
+
+      <h2 className="section-title">Warianty</h2>
+      {view.variants.length === 0 && <p className="muted">Brak wariantów.</p>}
+      <ul className="variant-list">
+        {view.variants.map((v) => (
+          <VariantRow
+            key={v.id}
+            variant={v}
+            name={bakugan.name}
+            owned={view.ownedCount.get(v.id) ?? 0}
+            onOpenOwned={() => setOpenVariant(v.id)}
+          />
+        ))}
+      </ul>
+      {missingAttributes.length > 0 &&
+        (addingVariant ? (
+          <AddVariant
+            bakuganId={bakugan.id}
+            attributes={missingAttributes.map((a) => a.id)}
+            onDone={() => setAddingVariant(false)}
+          />
+        ) : (
+          <button className="btn btn--block btn--outline" onClick={() => setAddingVariant(true)}>
+            + Wariant
+          </button>
+        ))}
+
+      <h2 className="section-title">Wystąpienia</h2>
+      {view.groups.length === 0 ? (
+        <p className="muted">Nie wystąpił w żadnym odcinku.</p>
+      ) : (
+        view.groups.map((g) => (
+          <div key={g.series.id} className="appear-group">
+            <div className="small muted">{g.series.name}</div>
+            <div className="ep-chips">
+              {g.episodes.map(({ episode, attrs }) => (
+                <Link
+                  key={episode.id}
+                  className="ep-chip"
+                  to={`/series/${g.series.id}/episode/${episode.number}`}
+                  title={`${seriesShort(g.series)} ${episode.number}`}
+                >
+                  {episode.number}
+                  <span className="ep-chip__dots" aria-hidden>
+                    {[...attrs].map((a) => (
+                      <span key={a} className="dot" style={{ background: attributeInfo(a).color }} />
+                    ))}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))
+      )}
+
+      <div className="danger-zone">
+        {confirmDelete ? (
+          <button
+            className="btn btn--danger"
+            onClick={() => {
+              if (deleteBakugan(bakugan.id)) {
+                notify(`Usunięto: ${bakugan.name}`)
+                navigate(-1)
+              } else {
+                notify('Najpierw usuń posiadane egzemplarze tego Bakugana.')
+                setConfirmDelete(false)
+              }
+            }}
+          >
+            Na pewno? Usuń z wariantami i wystąpieniami
+          </button>
+        ) : (
+          <button className="btn btn--ghost-danger" onClick={() => setConfirmDelete(true)}>
+            Usuń Bakugana
+          </button>
+        )}
+      </div>
+
+      {openVariant && <VariantSheet variantId={openVariant} onClose={() => setOpenVariant(null)} />}
+    </section>
+  )
+}
+
+function VariantRow({
+  variant,
+  name,
+  owned,
+  onOpenOwned,
+}: {
+  variant: Variant
+  name: string
+  owned: number
+  onOpenOwned: () => void
+}) {
+  const { updateVariant } = useData()
+  const info = attributeInfo(variant.attribute)
+  return (
+    <li className="variant-card">
+      <div className="variant-card__top">
+        <VariantThumb name={name} attribute={variant.attribute} owned={owned > 0} size={40} />
+        <span className="variant-card__attr" style={{ color: info.color }}>
+          {info.label}
+        </span>
+        <button className="owned-pill" onClick={onOpenOwned}>
+          {owned > 0 ? `Posiadane: ${owned}` : 'Brak'} ›
+        </button>
+        <StarButton
+          on={variant.is_favorite}
+          onToggle={() => updateVariant(variant.id, { is_favorite: !variant.is_favorite })}
+        />
+      </div>
+      <Segmented
+        label={`Status ${info.label}`}
+        small
+        value={variant.status}
+        options={VARIANT_STATUS_LABELS}
+        onChange={(status) => updateVariant(variant.id, { status })}
+      />
+      <NotesEditor
+        key={`vnotes-${variant.id}`}
+        placeholder="Notatka, np. ~300 zł na eBayu"
+        value={variant.notes}
+        onSave={(notes) => updateVariant(variant.id, { notes })}
+        compact
+      />
+    </li>
+  )
+}
+
+function AddVariant({
+  bakuganId,
+  attributes,
+  onDone,
+}: {
+  bakuganId: string
+  attributes: Attribute[]
+  onDone: () => void
+}) {
+  const { addVariant } = useData()
+  return (
+    <div className="add-box">
+      <div className="add-box__selected">
+        <span className="muted small">Wariant bez wystąpienia i bez egzemplarza, np. do ulubionych:</span>
+        <button className="icon-btn" onClick={onDone} aria-label="Anuluj">
+          ✕
+        </button>
+      </div>
+      <div className="attr-grid">
+        {attributes.map((id) => {
+          const a = attributeInfo(id)
+          return (
+            <button
+              key={id}
+              className="attr-btn"
+              style={{ background: a.color, color: a.ink }}
+              onClick={() => {
+                addVariant(bakuganId, id)
+                onDone()
+              }}
+            >
+              {a.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function NameEditor({ bakugan }: { bakugan: Bakugan }) {
+  const { data, updateBakugan } = useData()
+  const [value, setValue] = useState(bakugan.name)
+  const [editing, setEditing] = useState(false)
+
+  const trimmed = value.trim()
+  const duplicate = data.bakugans.some(
+    (b) => b.id !== bakugan.id && b.name.toLowerCase() === trimmed.toLowerCase(),
+  )
+  const error = !trimmed ? 'Nazwa nie może być pusta.' : duplicate ? 'Bakugan o tej nazwie już istnieje.' : null
+
+  function commit() {
+    if (error) return
+    if (trimmed !== bakugan.name) updateBakugan(bakugan.id, { name: trimmed })
+    setEditing(false)
+  }
+
+  if (!editing) {
+    return (
+      <button className="title-btn title-btn--left" onClick={() => setEditing(true)} aria-label="Zmień nazwę">
+        {bakugan.name} <span className="muted small">✎</span>
+      </button>
+    )
+  }
+  return (
+    <div>
+      <input
+        autoFocus
+        value={value}
+        aria-invalid={!!error}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit()
+          if (e.key === 'Escape') {
+            setValue(bakugan.name)
+            setEditing(false)
+          }
+        }}
+        onBlur={() => {
+          if (error) {
+            setValue(bakugan.name)
+            setEditing(false)
+          } else commit()
+        }}
+      />
+      {error && <span className="error small">{error}</span>}
+    </div>
+  )
+}
+
+/** Textarea that saves on blur, only when the value changed. */
+function NotesEditor({
+  label,
+  placeholder,
+  value,
+  onSave,
+  compact,
+}: {
+  label?: string
+  placeholder?: string
+  value: string | null
+  onSave: (value: string | null) => void
+  compact?: boolean
+}) {
+  const [draft, setDraft] = useState(value ?? '')
+  const field = (
+    <textarea
+      rows={compact ? 1 : 2}
+      className={compact ? 'textarea--compact' : undefined}
+      placeholder={placeholder}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        const next = draft.trim() || null
+        if (next !== value) onSave(next)
+      }}
+    />
+  )
+  return label ? (
+    <label className="field">
+      {label}
+      {field}
+    </label>
+  ) : (
+    field
+  )
+}

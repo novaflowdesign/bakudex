@@ -1,11 +1,14 @@
 import { createContext, useContext } from 'react'
 import type { Attribute, BakuganType } from '../progress/types'
-import type { AppData, OwnedItem } from './types'
+import type { AppData, Bakugan, OwnedItem, Variant } from './types'
 
 export type BakuganRef = { id: string } | { name: string; type: BakuganType }
 
 /** Editable fields of an owned copy (G-power is deliberately not tracked). */
 export type OwnedItemFields = Pick<OwnedItem, 'finish' | 'price' | 'notes'>
+
+export type BakuganPatch = Partial<Pick<Bakugan, 'name' | 'type' | 'status' | 'notes'>>
+export type VariantPatch = Partial<Pick<Variant, 'status' | 'is_favorite' | 'notes'>>
 
 export interface DataActions {
   /** Find-or-create Bakugan and variant, then add the appearance. Returns false if it was already there. */
@@ -24,6 +27,12 @@ export interface DataActions {
   }): string | null
   updateOwnedItem(itemId: string, patch: Partial<OwnedItemFields>): void
   removeOwnedItem(itemId: string): void
+  updateBakugan(bakuganId: string, patch: BakuganPatch): void
+  /** Deletes the Bakugan with its variants and appearances. False if any copy is owned. */
+  deleteBakugan(bakuganId: string): boolean
+  /** Creates a variant without appearance or copy (e.g. to mark it as favourite). Returns its id. */
+  addVariant(bakuganId: string, attribute: Attribute): string | null
+  updateVariant(variantId: string, patch: VariantPatch): void
 }
 
 export interface DataContextValue extends DataActions {
