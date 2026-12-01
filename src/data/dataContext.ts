@@ -10,6 +10,15 @@ export type OwnedItemFields = Pick<OwnedItem, 'finish' | 'price' | 'notes'>
 export type BakuganPatch = Partial<Pick<Bakugan, 'name' | 'type' | 'status' | 'notes'>>
 export type VariantPatch = Partial<Pick<Variant, 'status' | 'is_favorite' | 'notes'>>
 
+/** Tables with an `image_path` column. */
+export type ImageTable = 'series' | 'bakugans' | 'variants' | 'owned_items'
+
+/** A resized photo with a reserved path; `upload` sends its files. */
+export interface PreparedImage {
+  path: string
+  upload(): Promise<{ error: unknown }>
+}
+
 export interface DataActions {
   /** Find-or-create Bakugan and variant, then add the appearance. Returns false if it was already there. */
   addAppearance(input: { episodeId: string; bakugan: BakuganRef; attribute: Attribute }): boolean
@@ -33,6 +42,8 @@ export interface DataActions {
   /** Creates a variant without appearance or copy (e.g. to mark it as favourite). Returns its id. */
   addVariant(bakuganId: string, attribute: Attribute): string | null
   updateVariant(variantId: string, patch: VariantPatch): void
+  /** Sets (after uploading) or clears a photo; the previous files are removed. */
+  setImage(table: ImageTable, id: string, image: PreparedImage | null): void
 }
 
 export interface DataContextValue extends DataActions {

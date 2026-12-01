@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom'
 import { useData } from '../data/dataContext'
 import type { OwnedItem } from '../data/types'
 import { attributeInfo } from '../lib/labels'
+import { usePhotoUpload } from '../images/usePhotoUpload'
 import { formatPrice } from '../lib/price'
 import { BottomSheet } from './BottomSheet'
 import { draftFrom, draftToFields } from './ownedDraft'
 import { OwnedFields } from './OwnedFields'
+import { FileButton } from './PhotoSheet'
 import { VariantThumb } from './VariantThumb'
 
 /**
@@ -31,13 +33,20 @@ export function VariantSheet({ variantId, onClose }: { variantId: string; onClos
         <ItemEditor
           key={editing.id}
           item={editing}
+          name={bakugan.name}
           isLast={items.length === 1}
           onDone={() => setEditingId(null)}
         />
       ) : (
         <>
           <div className="variant-head">
-            <VariantThumb name={bakugan.name} attribute={variant.attribute} owned={items.length > 0} size={56} />
+            <VariantThumb
+              name={bakugan.name}
+              attribute={variant.attribute}
+              owned={items.length > 0}
+              size={56}
+              paths={[variant.image_path, bakugan.image_path]}
+            />
             <span className="muted">
               {items.length === 0
                 ? 'Nie masz egzemplarza tego wariantu.'
@@ -49,6 +58,9 @@ export function VariantSheet({ variantId, onClose }: { variantId: string; onClos
               <li key={item.id}>
                 <button className="copy-row" onClick={() => setEditingId(item.id)}>
                   <span className="copy-row__num">#{i + 1}</span>
+                  {item.image_path && (
+                    <VariantThumb name={bakugan.name} owned size={36} paths={[item.image_path]} />
+                  )}
                   <span className="copy-row__main">
                     <span>{item.finish === 'translucent' ? 'Translucent' : 'Standard'}</span>
                     {item.notes && <span className="muted small">{item.notes}</span>}
@@ -75,7 +87,17 @@ export function VariantSheet({ variantId, onClose }: { variantId: string; onClos
   )
 }
 
-function ItemEditor({ item, isLast, onDone }: { item: OwnedItem; isLast: boolean; onDone: () => void }) {
+function ItemEditor({
+  item,
+  name,
+  isLast,
+  onDone,
+}: {
+  item: OwnedItem
+  name: string
+  isLast: boolean
+  onDone: () => void
+}) {
   const { updateOwnedItem, removeOwnedItem } = useData()
   const [draft, setDraft] = useState(() => draftFrom(item))
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -89,6 +111,7 @@ function ItemEditor({ item, isLast, onDone }: { item: OwnedItem; isLast: boolean
 
   return (
     <>
+      <ItemPhoto item={item} name={name} />
       <OwnedFields draft={draft} onChange={setDraft} />
       <div className="sheet__actions">
         <button className="btn btn--primary" disabled={!fields} onClick={save}>
@@ -119,5 +142,42 @@ function ItemEditor({ item, isLast, onDone }: { item: OwnedItem; isLast: boolean
         </p>
       )}
     </>
+  )
+}
+
+/** Own photo of a copy. Saved at once (independent of the form's Zapisz). */
+function ItemPhoto({ item, name }: { item: OwnedItem; name: string }) {
+  const { setImage } = useData()
+  const { pick, busy } = usePhotoUpload((image) => setImage('owned_items', item.id, image), 'owned')
+  const [confirmRemove, setConfirmRemove] = useState(false)
+  return (
+    <div className="item-photo">
+      <VariantThumb name={name} owned size={72} paths={[item.image_path]} />
+      <div className="item-photo__actions">
+        <span className="muted small">Zdjęcie egzemplarza</span>
+        <FileButton
+          small
+          label={busy ? 'Przetwarzanie…' : item.image_path ? 'Zmień' : 'Dodaj zdjęcie'}
+          disabled={busy}
+          onFile={pick}
+        />
+        {item.image_path &&
+          (confirmRemove ? (
+            <button
+              className="btn btn--small btn--danger"
+              onClick={() => {
+                setImage('owned_items', item.id, null)
+                setConfirmRemove(false)
+              }}
+            >
+              Na pewno?
+            </button>
+          ) : (
+            <button className="btn btn--small btn--ghost-danger" onClick={() => setConfirmRemove(true)}>
+              Usuń zdjęcie
+            </button>
+          ))}
+      </div>
+    </div>
   )
 }

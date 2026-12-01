@@ -1,6 +1,6 @@
-import type { PostgrestError } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/authContext'
+import { removeImageFiles } from '../images/storage'
 import { supabase } from '../lib/supabase'
 import type { Attribute } from '../progress/types'
 import {
@@ -8,6 +8,7 @@ import {
   type BakuganRef,
   type DataActions,
   type DataContextValue,
+  type ImageTable,
   type OwnedItemFields,
 } from './dataContext'
 import { fetchAllData } from './fetchAll'
@@ -22,7 +23,7 @@ import type { AppData, Appearance, Bakugan, OwnedItem, Variant } from './types'
 //    The server stays the source of truth, and we avoid hand-written undo logic.
 // IDs are generated in the browser, so optimistic rows already have final ids.
 
-type Write = () => PromiseLike<{ error: PostgrestError | null }>
+type Write = () => PromiseLike<{ error: unknown }>
 
 const now = () => new Date().toISOString()
 
@@ -102,6 +103,46 @@ function newOwnedItem(variantId: string, fields: Partial<OwnedItemFields>, userI
     notes: fields.notes ?? null,
     image_path: null,
     created_at: now(),
+  }
+}
+
+const IMAGE_ROWS = {
+  series: 'series',
+  bakugans: 'bakugans',
+  variants: 'variants',
+  owned_items: 'ownedItems',
+} as const satisfies Record<ImageTable, keyof AppData>
+
+function imagePathOf(d: AppData, table: ImageTable, id: string): string | null {
+  const rows: { id: string; image_path: string | null }[] = d[IMAGE_ROWS[table]]
+  return rows.find((r) => r.id === id)?.image_path ?? null
+}
+
+function withImagePath(d: AppData, table: ImageTable, id: string, image_path: string | null): AppData {
+  const set = <T extends { id: string; image_path: string | null }>(rows: T[]) =>
+    rows.map((r) => (r.id === id ? { ...r, image_path } : r))
+  switch (table) {
+    case 'series':
+      return { ...d, series: set(d.series) }
+    case 'bakugans':
+      return { ...d, bakugans: set(d.bakugans) }
+    case 'variants':
+      return { ...d, variants: set(d.variants) }
+    case 'owned_items':
+      return { ...d, ownedItems: set(d.ownedItems) }
+  }
+}
+
+function writeImagePath(table: ImageTable, id: string, image_path: string | null) {
+  switch (table) {
+    case 'series':
+      return supabase.from('series').update({ image_path }).eq('id', id)
+    case 'bakugans':
+      return supabase.from('bakugans').update({ image_path }).eq('id', id)
+    case 'variants':
+      return supabase.from('variants').update({ image_path }).eq('id', id)
+    case 'owned_items':
+      return supabase.from('owned_items').update({ image_path }).eq('id', id)
   }
 }
 
@@ -265,8 +306,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
       },
 
       removeOwnedItem(itemId) {
+        const photo = dataRef.current && imagePathOf(dataRef.current, 'owned_items', itemId)
         update((d) => ({ ...d, ownedItems: d.ownedItems.filter((o) => o.id !== itemId) }))
-        enqueue([() => supabase.from('owned_items').delete().eq('id', itemId)])
+        enqueue([
+          () => supabase.from('owned_items').delete().eq('id', itemId),
+          () => removeImageFiles([photo]),
+        ])
       },
 
       updateBakugan(bakuganId, patch) {
@@ -280,7 +325,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       deleteBakugan(bakuganId) {
         const d = dataRef.current
         if (!d) return false
-        const variantIds = new Set(d.variants.filter((v) => v.bakugan_id === bakuganId).map((v) => v.id))
+        const variants = d.variants.filter((v) => v.bakugan_id === bakuganId)
+        const variantIds = new Set(variants.map((v) => v.id))
+        const photos = [imagePathOf(d, 'bakugans', bakuganId), ...variants.map((v) => v.image_path)]
         // The DB blocks this too (owned_items ON DELETE RESTRICT); check first for a clear message.
         if (d.ownedItems.some((o) => variantIds.has(o.variant_id))) return false
         update((d) => ({
@@ -290,7 +337,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
           appearances: d.appearances.filter((a) => !variantIds.has(a.variant_id)),
         }))
         // Variants and appearances go with it via ON DELETE CASCADE.
-        enqueue([() => supabase.from('bakugans').delete().eq('id', bakuganId)])
+        // Storage files are not covered by the cascade: removed separately.
+        enqueue([() => supabase.from('bakugans').delete().eq('id', bakuganId), () => removeImageFiles(photos)])
         return true
       },
 
@@ -311,6 +359,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
           variants: d.variants.map((v) => (v.id === variantId ? { ...v, ...patch } : v)),
         }))
         enqueue([() => supabase.from('variants').update(patch).eq('id', variantId)])
+      },
+
+      setImage(table, id, image) {
+        const d = dataRef.current
+        if (!d) return
+        const old = imagePathOf(d, table, id)
+        const path = image?.path ?? null
+        update((d) => withImagePath(d, table, id, path))
+        // Upload first, then point the row at it, then drop the old files.
+        // If the upload fails, the queue reloads data and the old photo is back.
+        enqueue([
+          ...(image ? [image.upload] : []),
+          () => writeImagePath(table, id, path),
+          ...(old && old !== path ? [() => removeImageFiles([old])] : []),
+        ])
       },
     }),
     [enqueue, update, userId],

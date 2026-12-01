@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { VariantSheet } from '../../components/VariantSheet'
-import { VariantThumb } from '../../components/VariantThumb'
+import { AttributeIcon, AttributeTag, VariantThumb } from '../../components/VariantThumb'
 import {
   collectionEntries,
   filterCollection,
@@ -11,7 +11,7 @@ import {
   type Finish,
 } from '../../collection/collection'
 import { useData } from '../../data/dataContext'
-import { ATTRIBUTES, attributeInfo, TYPE_SECTION_LABELS } from '../../lib/labels'
+import { ATTRIBUTES, TYPE_SECTION_LABELS } from '../../lib/labels'
 import { formatPrice } from '../../lib/price'
 import type { Attribute, BakuganType } from '../../progress/types'
 import { AddOwnedSheet } from './AddOwnedSheet'
@@ -71,6 +71,7 @@ export function CollectionPage() {
             ink={a.ink}
             onClick={() => setFilters({ ...filters, attributes: toggled(filters.attributes, a.id as Attribute) })}
           >
+            <AttributeIcon attribute={a.id} size={16} />
             {a.label}
           </Chip>
         ))}
@@ -129,7 +130,13 @@ export function CollectionPage() {
             <li key={item.id}>
               <button className="owned-tile" onClick={() => setOpenVariant(variant.id)}>
                 <span className="owned-tile__thumb">
-                  <VariantThumb name={bakugan.name} attribute={variant.attribute} owned size={56} />
+                  <VariantThumb
+                    name={bakugan.name}
+                    attribute={variant.attribute}
+                    owned
+                    size={64}
+                    paths={[item.image_path, variant.image_path, bakugan.image_path]}
+                  />
                   {item.finish === 'translucent' && (
                     <span className="finish-badge" title="Translucent">
                       T
@@ -137,8 +144,8 @@ export function CollectionPage() {
                   )}
                 </span>
                 <span className="owned-tile__name">{bakugan.name}</span>
-                <span className="small" style={{ color: attributeInfo(variant.attribute).color }}>
-                  {attributeInfo(variant.attribute).label}
+                <span className="small">
+                  <AttributeTag attribute={variant.attribute} />
                 </span>
                 {item.price !== null && <span className="muted small">{formatPrice(item.price)}</span>}
               </button>

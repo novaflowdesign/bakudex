@@ -3,6 +3,7 @@ import { useData, type BakuganRef } from '../data/dataContext'
 import type { Bakugan } from '../data/types'
 import { ATTRIBUTES, TYPE_LABELS } from '../lib/labels'
 import type { Attribute, BakuganType } from '../progress/types'
+import { AttributeLabel } from './VariantThumb'
 
 type Selection = { kind: 'existing'; bakugan: Bakugan } | { kind: 'new'; name: string; type: BakuganType }
 
@@ -115,7 +116,7 @@ export function BakuganPicker({ placeholder, onPick, doneAttributes }: BakuganPi
                 disabled={present}
                 onClick={() => pickAttribute(a.id)}
               >
-                {a.label}
+                <AttributeLabel attribute={a.id} />
                 {present && ' ✓'}
               </button>
             )

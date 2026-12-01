@@ -165,7 +165,7 @@ Inspiracja: aplikacja Dex do Pokémonów (lista setów z paskami, nagłówek set
 Wymaganie stałe: dodanie egzemplarza natychmiast aktualizuje wszystkie liczniki.
 
 ### Dolny pasek (4 zakładki)
-Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym górnym rogu (wylogowanie, eksport kopii, włączanie liczników Battle Gear / Trapów).
+Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym górnym rogu (ikonki atrybutów, wylogowanie, eksport kopii, włączanie liczników Battle Gear / Trapów).
 
 ### 1. Serie (ekran startowy)
 - Lista kafelków: obrazek serii, nazwa, „X of Y” + pasek postępu **setu** (unikalne Bakugany).
@@ -211,7 +211,11 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 
 ## Zdjęcia
 - Supabase Storage, prywatny bucket, wyświetlanie przez signed URLs.
-- Ikonki: zdjęcie wariantu, a jeśli go brak, zdjęcie Bakugana (`bakugans.image_path`).
+- Ikonki: zdjęcie wariantu, a jeśli go brak, zdjęcie Bakugana (`bakugans.image_path`). Kafelek w Kolekcji: zdjęcie egzemplarza → wariantu → Bakugana. Bez zdjęcia: kafelek w kolorze atrybutu z inicjałem. Ramka w kolorze atrybutu, symbol atrybutu w rogu.
+- Ścieżki w buckecie `images`: `{user_id}/{series|bakugans|variants|owned}/{uuid}.webp` (miniaturka, zapisana w `image_path`) i `…/{uuid}_full.webp` (podgląd 1024 px, ścieżka wyliczana). Nazwy unikalne przy każdym wgraniu; stare pliki kasowane przy zmianie / usunięciu zdjęcia i przy usuwaniu Bakugana / egzemplarza (kaskada w bazie nie obejmuje Storage).
+- Zdjęcie nie jest przycinane (wyświetlane z `object-fit: contain`). Przeglądarki bez kodowania WebP zapisują PNG.
+- Ikonki atrybutów (symbole z wiki, wgrywane przez użytkownika w Ustawieniach): tylko w Storage, `{user_id}/attributes/{atrybut}-{uuid}.webp`, bez tabeli; obowiązuje najnowszy plik. Nie commitować grafik z Bakugana do repozytorium (publiczne).
+- Podpisane linki (ważne 7 dni) cache'owane w `localStorage`, żeby przeglądarka mogła trzymać zdjęcia w cache; czyszczone przy wylogowaniu.
 - Miniaturki generowane w przeglądarce przed uploadem (canvas → WebP, ok. 256 px, ~20–40 KB). Nie używać Supabase Image Transformations (płatne). Opcjonalnie zachować też większą wersję (np. 1024 px) do podglądu.
 - Listy do zaznaczania pokazują miniaturki; lazy loading.
 - Aplikacja za logowaniem (Supabase Auth, jeden użytkownik). Zdjęcia z internetu tylko do prywatnego użytku.
@@ -237,7 +241,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 4. ✅ Dodawanie egzemplarzy i ekran Kolekcja.
 5. Statusy, Ciekawostki, Ulubione, zdjęcia — podzielone na:
    - 5a. ✅ Szczegóły Bakugana (`#/bakugan/:id`: nazwa, typ, status, notatka, warianty ze statusem / gwiazdką / notatką, „+ Wariant”, wystąpienia, usuwanie), szybka zmiana statusu i gwiazdka w panelu wystąpienia, zakładka Ulubione (Ulubione + Ciekawostki).
-   - 5b. Zdjęcia.
+   - 5b. ✅ Zdjęcia (Bakugan, wariant, egzemplarz, seria) + ikonki atrybutów wgrywane w Ustawieniach.
    - 5c. Siatka Dex (Złapane / Skompletowane, filtry, numeracja `#N`) + Ustawienia (liczniki Battle Gear / Trapów, eksport kopii). Dex nie był przypisany do żadnego etapu w pierwotnej kolejności.
 6. ✅ Deploy na GitHub Pages (workflow działa od etapu 1; każdy push na `main` publikuje stronę).
 

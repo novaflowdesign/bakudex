@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { PhotoSheet } from '../../components/PhotoSheet'
 import { Segmented, StarButton } from '../../components/Segmented'
 import { VariantSheet } from '../../components/VariantSheet'
-import { VariantThumb } from '../../components/VariantThumb'
+import { AttributeIcon, AttributeLabel, VariantThumb } from '../../components/VariantThumb'
 import { useData } from '../../data/dataContext'
 import type { Bakugan, Variant } from '../../data/types'
 import {
@@ -24,6 +25,7 @@ export function BakuganPage() {
   const [openVariant, setOpenVariant] = useState<string | null>(null)
   const [addingVariant, setAddingVariant] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [photoOpen, setPhotoOpen] = useState(false)
 
   const bakugan = data.bakugans.find((b) => b.id === bakuganId)
 
@@ -65,7 +67,6 @@ export function BakuganPage() {
   if (!bakugan || !view) return <Navigate to="/" replace />
   const totalOwned = [...view.ownedCount.values()].reduce((a, b) => a + b, 0)
   const missingAttributes = ATTRIBUTES.filter((a) => !view.variants.some((v) => v.attribute === a.id))
-  const iconAttribute = view.variants[0]?.attribute ?? 'pyrus'
 
   return (
     <section>
@@ -74,7 +75,10 @@ export function BakuganPage() {
       </button>
 
       <div className="bakugan-head">
-        <VariantThumb name={bakugan.name} attribute={iconAttribute} owned={totalOwned > 0} size={72} />
+        <button className="thumb-btn" onClick={() => setPhotoOpen(true)} aria-label="Zdjęcie Bakugana">
+          <VariantThumb name={bakugan.name} owned={totalOwned > 0} size={72} paths={[bakugan.image_path]} />
+          {!bakugan.image_path && <span className="thumb-btn__add">+ zdjęcie</span>}
+        </button>
         <div className="bakugan-head__main">
           <NameEditor key={bakugan.id} bakugan={bakugan} />
           <span className="muted small">
@@ -124,7 +128,7 @@ export function BakuganPage() {
           <VariantRow
             key={v.id}
             variant={v}
-            name={bakugan.name}
+            bakugan={bakugan}
             owned={view.ownedCount.get(v.id) ?? 0}
             onOpenOwned={() => setOpenVariant(v.id)}
           />
@@ -161,7 +165,7 @@ export function BakuganPage() {
                   {episode.number}
                   <span className="ep-chip__dots" aria-hidden>
                     {[...attrs].map((a) => (
-                      <span key={a} className="dot" style={{ background: attributeInfo(a).color }} />
+                      <AttributeIcon key={a} attribute={a} size={12} fallback="dot" />
                     ))}
                   </span>
                 </Link>
@@ -195,28 +199,48 @@ export function BakuganPage() {
       </div>
 
       {openVariant && <VariantSheet variantId={openVariant} onClose={() => setOpenVariant(null)} />}
+      {photoOpen && (
+        <PhotoSheet
+          title={`${bakugan.name}: zdjęcie`}
+          table="bakugans"
+          id={bakugan.id}
+          path={bakugan.image_path}
+          hint="Zdjęcie Bakugana jest ikonką wszystkich wariantów, które nie mają własnego zdjęcia."
+          onClose={() => setPhotoOpen(false)}
+        />
+      )}
     </section>
   )
 }
 
 function VariantRow({
   variant,
-  name,
+  bakugan,
   owned,
   onOpenOwned,
 }: {
   variant: Variant
-  name: string
+  bakugan: Bakugan
   owned: number
   onOpenOwned: () => void
 }) {
   const { updateVariant } = useData()
+  const [photoOpen, setPhotoOpen] = useState(false)
   const info = attributeInfo(variant.attribute)
   return (
     <li className="variant-card">
       <div className="variant-card__top">
-        <VariantThumb name={name} attribute={variant.attribute} owned={owned > 0} size={40} />
+        <button className="thumb-btn" onClick={() => setPhotoOpen(true)} aria-label={`Zdjęcie ${info.label}`}>
+          <VariantThumb
+            name={bakugan.name}
+            attribute={variant.attribute}
+            owned={owned > 0}
+            size={48}
+            paths={[variant.image_path, bakugan.image_path]}
+          />
+        </button>
         <span className="variant-card__attr" style={{ color: info.color }}>
+          <AttributeIcon attribute={variant.attribute} size={18} />
           {info.label}
         </span>
         <button className="owned-pill" onClick={onOpenOwned}>
@@ -241,6 +265,20 @@ function VariantRow({
         onSave={(notes) => updateVariant(variant.id, { notes })}
         compact
       />
+      {photoOpen && (
+        <PhotoSheet
+          title={`${bakugan.name} ${info.label}: zdjęcie`}
+          table="variants"
+          id={variant.id}
+          path={variant.image_path}
+          hint={
+            bakugan.image_path
+              ? 'Wariant używa teraz zdjęcia Bakugana. Możesz dodać zdjęcie tego konkretnego wariantu.'
+              : 'Brak zdjęcia wariantu.'
+          }
+          onClose={() => setPhotoOpen(false)}
+        />
+      )}
     </li>
   )
 }
@@ -276,7 +314,7 @@ function AddVariant({
                 onDone()
               }}
             >
-              {a.label}
+              <AttributeLabel attribute={id} />
             </button>
           )
         })}

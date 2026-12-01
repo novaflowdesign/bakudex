@@ -1,6 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { PhotoSheet } from '../components/PhotoSheet'
 import { CountLabel, Donut, ProgressBar } from '../components/progress'
+import { SeriesArt } from '../components/SeriesArt'
 import { useData } from '../data/dataContext'
 import { episodeLabel } from '../lib/labels'
 import { computeProgress } from '../progress/computeProgress'
@@ -9,6 +11,7 @@ export function SeriesPage() {
   const { seriesId } = useParams()
   const { data } = useData()
   const series = data.series.find((s) => s.id === seriesId)
+  const [photoOpen, setPhotoOpen] = useState(false)
 
   const view = useMemo(() => {
     if (!series) return null
@@ -28,7 +31,23 @@ export function SeriesPage() {
       <Link to="/" className="back-link">
         ‹ Serie
       </Link>
-      <h1 className="page-title">{series.name}</h1>
+      <div className="series-head">
+        <button className="thumb-btn" onClick={() => setPhotoOpen(true)} aria-label="Obrazek serii">
+          <SeriesArt series={series} size={56} />
+          {!series.image_path && <span className="thumb-btn__add">+ obrazek</span>}
+        </button>
+        <h1 className="page-title">{series.name}</h1>
+      </div>
+      {photoOpen && (
+        <PhotoSheet
+          title={`${series.name}: obrazek`}
+          table="series"
+          id={series.id}
+          path={series.image_path}
+          hint="Obrazek pojawi się na kafelku serii na ekranie startowym."
+          onClose={() => setPhotoOpen(false)}
+        />
+      )}
 
       <div className={`hero${progress.isComplete ? ' hero--complete' : ''}`}>
         <div>

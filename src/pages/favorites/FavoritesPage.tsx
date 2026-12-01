@@ -48,7 +48,12 @@ function EntryRow({ entry, showEpisodes }: { entry: VariantEntry; showEpisodes: 
   return (
     <li className="appearance">
       <Link className="appearance__main" to={`/bakugan/${bakugan.id}`}>
-        <VariantThumb name={bakugan.name} attribute={variant.attribute} owned={owned} />
+        <VariantThumb
+          name={bakugan.name}
+          attribute={variant.attribute}
+          owned={owned}
+          paths={[variant.image_path, bakugan.image_path]}
+        />
         <span className="appearance__text">
           <span className="appearance__name">{bakugan.name}</span>
           <span className="small">

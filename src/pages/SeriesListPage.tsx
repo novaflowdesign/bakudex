@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { CountLabel, ProgressBar } from '../components/progress'
+import { SeriesArt } from '../components/SeriesArt'
 import { useData } from '../data/dataContext'
 import { computeProgress } from '../progress/computeProgress'
 
@@ -22,12 +23,7 @@ export function SeriesListPage() {
         {tiles.map(({ series, progress }) => (
           <li key={series.id}>
             <Link to={`/series/${series.id}`} className={`tile${progress.isComplete ? ' tile--complete' : ''}`}>
-              <div className="tile__art" aria-hidden>
-                {series.name
-                  .split(' ')
-                  .map((w) => w[0])
-                  .join('')}
-              </div>
+              <SeriesArt series={series} />
               <div className="tile__body">
                 <div className="tile__head">
                   <span className="tile__name">{series.name}</span>

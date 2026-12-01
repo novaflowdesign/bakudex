@@ -173,7 +173,12 @@ function AppearanceRow({
   return (
     <li className="appearance">
       <button className="appearance__main" onClick={onOpen}>
-        <VariantThumb name={item.bakugan.name} attribute={item.variant.attribute} owned={item.owned} />
+        <VariantThumb
+          name={item.bakugan.name}
+          attribute={item.variant.attribute}
+          owned={item.owned}
+          paths={[item.variant.image_path, item.bakugan.image_path]}
+        />
         <span className="appearance__text">
           <span className="appearance__name">{item.bakugan.name}</span>
           <span className="small">
