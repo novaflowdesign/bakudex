@@ -31,3 +31,6 @@ dist-ssr
 # Supabase CLI
 supabase/.temp
 supabase/.branches
+
+# Local-only files (e.g. images from the wiki): never committed, repo is public
+/private/

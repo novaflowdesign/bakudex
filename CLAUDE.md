@@ -214,7 +214,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 - Ikonki: zdjęcie wariantu, a jeśli go brak, zdjęcie Bakugana (`bakugans.image_path`). Kafelek w Kolekcji: zdjęcie egzemplarza → wariantu → Bakugana. Bez zdjęcia: kafelek w kolorze atrybutu z inicjałem. Ramka w kolorze atrybutu, symbol atrybutu w rogu.
 - Ścieżki w buckecie `images`: `{user_id}/{series|bakugans|variants|owned}/{uuid}.webp` (miniaturka, zapisana w `image_path`) i `…/{uuid}_full.webp` (podgląd 1024 px, ścieżka wyliczana). Nazwy unikalne przy każdym wgraniu; stare pliki kasowane przy zmianie / usunięciu zdjęcia i przy usuwaniu Bakugana / egzemplarza (kaskada w bazie nie obejmuje Storage).
 - Zdjęcie nie jest przycinane (wyświetlane z `object-fit: contain`). Przeglądarki bez kodowania WebP zapisują PNG.
-- Ikonki atrybutów (symbole z wiki, wgrywane przez użytkownika w Ustawieniach): tylko w Storage, `{user_id}/attributes/{atrybut}-{uuid}.webp`, bez tabeli; obowiązuje najnowszy plik. Nie commitować grafik z Bakugana do repozytorium (publiczne).
+- Ikonki atrybutów (symbole z wiki, wgrywane w Ustawieniach albo przez agenta: `npx supabase storage cp --experimental --yes --remote <plik> ss:///images/<user_id>/attributes/<atrybut>-<uuid>.png`): tylko w Storage, `{user_id}/attributes/{atrybut}-{uuid}.webp`, bez tabeli; obowiązuje najnowszy plik. Nie commitować grafik z Bakugana do repozytorium (publiczne).
 - Podpisane linki (ważne 7 dni) cache'owane w `localStorage`, żeby przeglądarka mogła trzymać zdjęcia w cache; czyszczone przy wylogowaniu.
 - Miniaturki generowane w przeglądarce przed uploadem (canvas → WebP, ok. 256 px, ~20–40 KB). Nie używać Supabase Image Transformations (płatne). Opcjonalnie zachować też większą wersję (np. 1024 px) do podglądu.
 - Listy do zaznaczania pokazują miniaturki; lazy loading.
@@ -249,6 +249,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 - UI po polsku; kod, nazwy tabel i commity po angielsku.
 - Pracujemy etapami: najpierw plan do akceptacji, potem kod; po etapie podsumowanie i lista rzeczy do sprawdzenia. Niejasności w specyfikacji zgłaszać pytaniem, nie zgadywać.
 - Po ukończeniu zmian od razu commit **i push** na `main` (bez pytania). Użytkownik testuje na produkcji (GitHub Pages, telefon), nie przez `npm run dev`. Po pushu poczekać na wynik deployu (`gh run watch`) i dopiero wtedy podsumować.
+- Lokalne pliki, które nie mogą trafić do publicznego repo (np. grafiki z wiki), trzymać w `private/` (gitignore). Przy commicie dodawać pliki świadomie, nie ślepo `git add -A`.
 - Routing: `HashRouter` (GitHub Pages nie ma przepisywania adresów). Vite `base: '/bakudex/'` przy buildzie.
 - Logowanie: e-mail + hasło, rejestracja wyłączona, jedno konto założone w panelu Supabase. Klient w trybie PKCE.
 - Klucze: `.env.local` (lokalnie) i GitHub Secrets `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (CI). Tylko anon / publishable key, nigdy `service_role`.
