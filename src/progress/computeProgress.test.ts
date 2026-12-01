@@ -31,7 +31,7 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     expect(series(w.data, s).set).toEqual({ owned: 1, total: 1 })
     expect(overall(w.data).set).toEqual({ owned: 1, total: 1 })
     expect(ep(w.data, ep1).master).toEqual({ owned: 0, total: 2 })
-    expect(series(w.data, s).animeVariants).toEqual({ owned: 0, total: 2 })
+    expect(series(w.data, s).masterSet).toEqual({ owned: 0, total: 2 })
   })
 
   it('2. dodanie Mantris Pyrus podnosi set i master (odcinek 1/2, warianty serii i ogółem)', () => {
@@ -42,10 +42,10 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     expect(series(w.data, s).set).toEqual({ owned: 1, total: 1 })
     expect(overall(w.data).set).toEqual({ owned: 1, total: 1 })
     expect(ep(w.data, ep1).master).toEqual({ owned: 1, total: 2 })
-    expect(series(w.data, s).animeVariants).toEqual({ owned: 1, total: 2 })
-    expect(overall(w.data).animeVariants).toEqual({ owned: 1, total: 2 })
+    expect(series(w.data, s).masterSet).toEqual({ owned: 1, total: 2 })
+    expect(overall(w.data).masterSet).toEqual({ owned: 1, total: 2 })
     // 1/2 is not complete, so no completed episodes yet
-    expect(series(w.data, s).masterSet).toEqual({ owned: 0, total: 52 })
+    expect(series(w.data, s).completedEpisodes).toEqual({ owned: 0, total: 52 })
   })
 
   it('3. Mantris w 5 odcinkach serii liczy się jako 1 Bakugan', () => {
@@ -55,7 +55,7 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     for (let n = 1; n <= 5; n++) w.appear(w.episode(s, n), mantris, 'darkus')
 
     expect(series(w.data, s).set).toEqual({ owned: 0, total: 1 })
-    expect(series(w.data, s).animeVariants).toEqual({ owned: 0, total: 1 })
+    expect(series(w.data, s).masterSet).toEqual({ owned: 0, total: 1 })
   })
 
   it('4. Mantris Darkus jako ciekawostka → master odcinka 1/1, ciekawostki 1 (posiadane 0)', () => {
@@ -83,7 +83,7 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     expect(ep(w.data, ep1).curiosities).toEqual({ owned: 0, total: 0 })
     const sp = series(w.data, s)
     expect(sp.set).toEqual({ owned: 0, total: 1 }) // only Dragonoid
-    expect(sp.animeVariants).toEqual({ owned: 0, total: 1 })
+    expect(sp.masterSet).toEqual({ owned: 0, total: 1 })
     expect(sp.curiosities).toEqual({ owned: 0, total: 0 })
   })
 
@@ -97,7 +97,7 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     expect(ep(w.data, ep1).curiosities).toEqual({ owned: 1, total: 2 })
     const sp = series(w.data, s)
     expect(sp.set).toEqual({ owned: 0, total: 0 })
-    expect(sp.animeVariants).toEqual({ owned: 0, total: 0 })
+    expect(sp.masterSet).toEqual({ owned: 0, total: 0 })
     expect(sp.curiosities).toEqual({ owned: 1, total: 2 })
   })
 
@@ -113,7 +113,7 @@ describe('Przypadki testowe z CLAUDE.md', () => {
 
     expect(ep(w.data, ep1).master).toEqual({ owned: 1, total: 1 })
     expect(series(w.data, s).set).toEqual({ owned: 1, total: 1 })
-    expect(series(w.data, s).animeVariants).toEqual({ owned: 1, total: 1 })
+    expect(series(w.data, s).masterSet).toEqual({ owned: 1, total: 1 })
   })
 
   it('8. Battle Gear nie wpływa na liczniki typu bakugan', () => {
@@ -140,10 +140,10 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     const ep1 = w.episode(s, 1)
 
     expect(ep(w.data, ep1).status).toBe('unfilled')
-    expect(series(w.data, s).masterSet).toEqual({ owned: 0, total: 52 })
+    expect(series(w.data, s).completedEpisodes).toEqual({ owned: 0, total: 52 })
   })
 
-  it('10. Dragonoid Pyrus + Mantris Darkus, posiadam oba → odcinek 100%, master set serii 1/52', () => {
+  it('10. Dragonoid Pyrus + Mantris Darkus, posiadam oba → odcinek 100%, master set serii 2/2, zaliczone odcinki 1/52', () => {
     const w = world()
     const s = w.series(52)
     const ep1 = w.episode(s, 1)
@@ -158,7 +158,8 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     expect(p.master).toEqual({ owned: 2, total: 2 })
     expect(percent(p.master)).toBe(100)
     expect(p.status).toBe('completed')
-    expect(series(w.data, s).masterSet).toEqual({ owned: 1, total: 52 })
+    expect(series(w.data, s).masterSet).toEqual({ owned: 2, total: 2 })
+    expect(series(w.data, s).completedEpisodes).toEqual({ owned: 1, total: 52 })
   })
 
   it('11. odcinek obejrzany bez liczonych wariantów jest zaliczony', () => {
@@ -174,7 +175,7 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     expect(ep(w.data, empty).status).toBe('completed')
     expect(ep(w.data, onlyCuriosity).status).toBe('completed')
     expect(ep(w.data, onlyNotReleased).status).toBe('completed')
-    expect(series(w.data, s).masterSet).toEqual({ owned: 3, total: 52 })
+    expect(series(w.data, s).completedEpisodes).toEqual({ owned: 3, total: 52 })
   })
 
   it('12. ten sam wariant w odc. 1 i 2, odc. 2 ma jeszcze nieposiadany wariant → zaliczony tylko odc. 1', () => {
@@ -192,7 +193,8 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     expect(ep(w.data, ep1).status).toBe('completed')
     expect(ep(w.data, ep2).status).toBe('in_progress')
     expect(ep(w.data, ep2).master).toEqual({ owned: 1, total: 2 })
-    expect(series(w.data, s).masterSet).toEqual({ owned: 1, total: 52 })
+    expect(series(w.data, s).masterSet).toEqual({ owned: 2, total: 2 })
+    expect(series(w.data, s).completedEpisodes).toEqual({ owned: 1, total: 52 })
   })
 })
 
@@ -222,8 +224,8 @@ describe('Decyzje doprecyzowujące specyfikację', () => {
     expect(ep(w.data, notWatched, 'battle_gear').status).toBe('in_progress')
     // for bakugan type both are just missing Mantris
     expect(ep(w.data, watched).status).toBe('in_progress')
-    expect(series(w.data, s, 'battle_gear').masterSet).toEqual({ owned: 1, total: 52 })
-    expect(series(w.data, s).masterSet).toEqual({ owned: 0, total: 52 })
+    expect(series(w.data, s, 'battle_gear').completedEpisodes).toEqual({ owned: 1, total: 52 })
+    expect(series(w.data, s).completedEpisodes).toEqual({ owned: 0, total: 52 })
   })
 
   it('Bakugan widziany tylko jako ciekawostka nie wchodzi do setu', () => {
@@ -270,7 +272,7 @@ describe('Decyzje doprecyzowujące specyfikację', () => {
 
     const sp = series(w.data, s)
     expect(sp.set.total).toBe(0)
-    expect(sp.animeVariants.total).toBe(0)
+    expect(sp.masterSet.total).toBe(0)
     expect(sp.curiosities.total).toBe(0)
   })
 
@@ -294,7 +296,7 @@ describe('Przypadki brzegowe', () => {
 
     const sp = series(w.data, s)
     expect(sp.set).toEqual({ owned: 1, total: 1 })
-    expect(sp.animeVariants).toEqual({ owned: 1, total: 2 })
+    expect(sp.masterSet).toEqual({ owned: 1, total: 2 })
   })
 
   it('wystąpienia z innej serii nie mieszają się, ogółem sumuje oba', () => {
@@ -309,11 +311,11 @@ describe('Przypadki brzegowe', () => {
 
     expect(series(w.data, bb).set).toEqual({ owned: 0, total: 1 })
     expect(series(w.data, nv).set).toEqual({ owned: 1, total: 1 })
-    expect(series(w.data, nv).masterSet).toEqual({ owned: 1, total: 52 })
+    expect(series(w.data, nv).completedEpisodes).toEqual({ owned: 1, total: 52 })
 
     const o = overall(w.data)
     expect(o.set).toEqual({ owned: 1, total: 2 })
-    expect(o.masterSet).toEqual({ owned: 1, total: 104 })
+    expect(o.completedEpisodes).toEqual({ owned: 1, total: 104 })
   })
 
   it('ten sam Bakugan w dwóch seriach liczy się ogółem raz', () => {
@@ -325,7 +327,7 @@ describe('Przypadki brzegowe', () => {
     w.appear(w.episode(nv, 1), mantris, 'haos')
 
     expect(overall(w.data).set).toEqual({ owned: 0, total: 1 })
-    expect(overall(w.data).animeVariants).toEqual({ owned: 0, total: 2 })
+    expect(overall(w.data).masterSet).toEqual({ owned: 0, total: 2 })
   })
 
   it('zduplikowane wystąpienie w tym samym odcinku liczy się raz', () => {
@@ -339,17 +341,17 @@ describe('Przypadki brzegowe', () => {
     expect(ep(w.data, ep1).master).toEqual({ owned: 0, total: 1 })
   })
 
-  it('dopisanie brakującego wariantu do zaliczonego odcinka obniża master set serii', () => {
+  it('dopisanie brakującego wariantu do zaliczonego odcinka cofa zaliczenie odcinka', () => {
     const w = world()
     const s = w.series(52)
     const ep1 = w.episode(s, 1)
     const mantris = w.bakugan('Mantris')
     w.appear(ep1, mantris, 'darkus')
     w.own(mantris, 'darkus')
-    expect(series(w.data, s).masterSet.owned).toBe(1)
+    expect(series(w.data, s).completedEpisodes.owned).toBe(1)
 
     w.appear(ep1, w.bakugan('Tigrerra'), 'haos')
-    expect(series(w.data, s).masterSet.owned).toBe(0)
+    expect(series(w.data, s).completedEpisodes.owned).toBe(0)
   })
 
   it('postęp oglądania: obejrzane / episode_count, niezależnie od typu', () => {

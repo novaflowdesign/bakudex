@@ -109,9 +109,8 @@ Główna zasada: użytkownik tylko dodaje posiadane egzemplarze, a wszystkie pro
 
 Zakresy i widoczne liczniki (osobno dla każdego typu):
 - **Odcinek**: tylko **master set** (dokładne warianty z tego odcinka), np. 1/2 = 50%.
-- **Seria**: **set** (unikalne Bakugany) + **master set serii = zaliczone odcinki / episode_count** (np. 1/52).
-- **Ogółem**: set (unikalne Bakugany) + zaliczone odcinki ze wszystkich serii.
-- Dodatkowo (informacyjnie, w szczegółach serii): unikalne warianty z anime posiadane / wszystkie, bo jeden drogi wariant może blokować wiele odcinków naraz.
+- **Seria**: **set** (unikalne Bakugany) + **master set serii = unikalne warianty z anime** (Bakugan w dokładnie tym atrybucie, w którym wystąpił w serii).
+- **Ogółem**: set (unikalne Bakugany) + master set (unikalne warianty z anime ze wszystkich serii).
 
 ### Udział wariantu w liczeniu
 Status Bakugana i status wariantu łączą się w jeden (`participation()`):
@@ -126,7 +125,7 @@ Reguły stosowane osobno dla każdego typu:
 - Obejrzany odcinek bez żadnych wystąpień jest zaliczony (a nie „nieuzupełniony”): zaznaczenie obejrzenia oznacza, że wpisywanie jest skończone.
 
 Status odcinka: `unfilled` („nieuzupełniony”) = brak wystąpień jakiegokolwiek typu i nieobejrzany; `completed` = zaliczony; `in_progress` = pozostałe. „Nieuzupełniony” patrzy na wszystkie typy, więc odcinek z samymi Bakuganami w widoku Battle Gear jest „w toku” (albo zaliczony po obejrzeniu), a nie „nieuzupełniony”.
-- Mianownik serii to zawsze `episode_count`, więc procent serii nie spada przy dodawaniu nowych wystąpień w kolejnych odcinkach. Może spaść, gdy dopiszesz brakujący wariant do już zaliczonego odcinka.
+- Zaliczenie odcinka wyróżnia odcinek na liście. Liczba zaliczonych odcinków (`completedEpisodes`) jest liczona, ale nie jest pokazywana jako licznik serii (zmiana na prośbę użytkownika: master set serii = unikalne warianty, nie odcinki).
 Domyślnie widoczny jest typ `bakugan`. Battle Gear i Trapy mają osobne liczniki.
 
 Wejście: wystąpienia w zakresie → zbiór wariantów V oraz zbiór ich Bakuganów.
@@ -136,7 +135,7 @@ Wejście: wystąpienia w zakresie → zbiór wariantów V oraz zbiór ich Bakuga
 - Licznik: te z nich, dla których istnieje **dowolny** egzemplarz tego Bakugana (dowolny atrybut, także spoza anime, także wariantu-ciekawostki lub `not_released`).
 
 ### Master set odcinka (warianty z anime)
-Te same wzory, policzone dla całej serii, dają informacyjny licznik unikalnych wariantów. Master set serii liczony jest w odcinkach (patrz „Zaliczony odcinek”).
+Te same wzory, policzone dla całej serii (albo ogółem), dają master set serii: unikalne warianty z anime.
 - Mianownik: unikalne warianty z wystąpień w zakresie, gdzie `variant.status = to_collect` i `bakugan.status = active`.
 - Licznik: te z nich, dla których istnieje egzemplarz **dokładnie tego wariantu**.
 
@@ -175,8 +174,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 ### 2. Seria (po wejściu)
 - Nagłówek: duża liczba „X of Y — Set” + donut z procentem setu.
 - Pod nim paski:
-  - **Master set**: zaliczone odcinki X/episode_count;
-  - **Warianty z anime**: posiadane unikalne warianty X/Y (informacyjnie).
+  - **Master set**: posiadane unikalne warianty z anime X/Y (tylko ten jeden pasek; bez osobnego paska zaliczonych odcinków).
 - Poniżej lista odcinków: numer, tytuł, „X of Y” + pasek **master setu odcinka**; odcinek zaliczony wyróżniony jak ukończona seria; odcinek bez wpisów → „nieuzupełniony”.
 
 ### 3. Odcinek
@@ -230,7 +228,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 7. Dwa egzemplarze Mantris Darkus (standard + translucent) → liczą się jako jeden.
 8. Battle Gear nie wpływa na liczniki typu `bakugan`.
 9. Odcinek bez wystąpień (nieobejrzany) → status „nieuzupełniony”.
-10. Odcinek 1: Dragonoid Pyrus + Mantris Darkus; posiadam oba → odcinek 100%, master set serii 1/52.
+10. Odcinek 1: Dragonoid Pyrus + Mantris Darkus; posiadam oba → odcinek 100%, master set serii 2/2 (zaliczone odcinki 1/52).
 11. Odcinek obejrzany, bez liczonych wariantów → zaliczony.
 12. Ten sam wariant w odcinkach 1 i 2, posiadam go, a odcinek 2 ma jeszcze jeden nieposiadany wariant → zaliczony tylko odcinek 1.
 

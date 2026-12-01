@@ -52,10 +52,10 @@ export interface EpisodeProgress {
 export interface AggregateProgress {
   /** Unique Bakugans, owned in any attribute. */
   set: Counter
-  /** Completed episodes / episode_count. */
+  /** Master set: unique counted anime variants, owned in exactly that attribute. */
   masterSet: Counter
-  /** Unique counted anime variants owned exactly (informational). */
-  animeVariants: Counter
+  /** Completed episodes / episode_count (not shown at series level; episodes are marked in the list). */
+  completedEpisodes: Counter
   curiosities: Counter
   /** Watched episodes / episode_count (owned = watched). */
   watched: Counter

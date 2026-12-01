@@ -154,8 +154,8 @@ function aggregateProgress(
 
   return {
     set,
-    masterSet: { owned: completedEpisodes, total: episodeCount },
-    animeVariants: countVariants(index, counted),
+    masterSet: countVariants(index, counted),
+    completedEpisodes: { owned: completedEpisodes, total: episodeCount },
     curiosities: countVariants(index, curiosity),
     watched: { owned: watchedEpisodes, total: episodeCount },
     isComplete: set.total > 0 && set.owned === set.total,

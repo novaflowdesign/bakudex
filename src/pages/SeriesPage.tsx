@@ -71,22 +71,18 @@ export function SeriesPage() {
           <div className="stat__row">
             <span>Master set</span>
             <span className="muted small">
-              zaliczone odcinki <CountLabel counter={progress.masterSet} />
+              unikalne warianty <CountLabel counter={progress.masterSet} />
             </span>
           </div>
-          <ProgressBar counter={progress.masterSet} />
-        </div>
-        <div className="stat">
-          <div className="stat__row">
-            <span>Warianty z anime</span>
-            <CountLabel counter={progress.animeVariants} className="small" />
-          </div>
-          <ProgressBar counter={progress.animeVariants} />
+          <ProgressBar
+            counter={progress.masterSet}
+            complete={progress.masterSet.total > 0 && progress.masterSet.owned === progress.masterSet.total}
+          />
         </div>
         {view.extra.map((x) => (
           <div key={x.type} className="stat">
             <TypeCounter type={x.type} counter={x.progress.set} complete={x.progress.isComplete} />
-            <TypeCounter type={x.type} label="zaliczone odcinki" counter={x.progress.masterSet} />
+            <TypeCounter type={x.type} label="master set (warianty)" counter={x.progress.masterSet} />
           </div>
         ))}
         <div className="muted small stat__footer">
