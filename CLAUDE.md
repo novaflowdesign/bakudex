@@ -109,7 +109,7 @@ Główna zasada: użytkownik tylko dodaje posiadane egzemplarze, a wszystkie pro
 
 Zakresy i widoczne liczniki (osobno dla każdego typu):
 - **Odcinek**: tylko **master set** (dokładne warianty z tego odcinka), np. 1/2 = 50%.
-- **Seria**: **set** (unikalne Bakugany) + **master set serii = unikalne warianty z anime** (Bakugan w dokładnie tym atrybucie, w którym wystąpił w serii).
+- **Seria**: **Base set** („Bakugany z serii”: unikalne Bakugany, posiadane w dowolnym atrybucie) + **Master set** („Bakugany z anime”: unikalne warianty, czyli Bakugan w dokładnie tym atrybucie, w którym wystąpił w serii).
 - **Ogółem**: set (unikalne Bakugany) + master set (unikalne warianty z anime ze wszystkich serii).
 
 ### Udział wariantu w liczeniu
