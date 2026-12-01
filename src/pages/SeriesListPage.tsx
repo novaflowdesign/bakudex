@@ -33,7 +33,7 @@ export function SeriesListPage() {
         {tiles.map(({ series, progress, extra }) => (
           <li key={series.id}>
             <Link to={`/series/${series.id}`} className={`tile${progress.isComplete ? ' tile--complete' : ''}`}>
-              <SeriesArt series={series} />
+              <SeriesArt series={series} fill />
               <div className="tile__body">
                 <div className="tile__head">
                   <span className="tile__name">{series.name}</span>
