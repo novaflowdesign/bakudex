@@ -59,37 +59,36 @@ export function SeriesPage() {
         />
       )}
 
-      <div className={`hero${progress.isComplete ? ' hero--complete' : ''}`}>
-        <div>
-          <div className="hero__count">
-            <CountLabel counter={progress.set} />
+      <div className={`series-card${progress.isComplete ? ' series-card--complete' : ''}`}>
+        <div className="series-card__top">
+          <div className="series-card__main">
+            <div className="hero__count">
+              <CountLabel counter={progress.set} />
+            </div>
+            <div className="info-label">
+              <strong>Base set</strong>
+              <InfoButton open={info === 'base'} onClick={() => toggleInfo('base')} label="Base set" />
+            </div>
+            <div className="muted small">Bakugany z serii</div>
+            {info === 'base' && (
+              <InfoText>
+                Liczone są poszczególne Bakugany z tej serii. Wystarczy, że masz danego Bakugana w dowolnej domenie
+                (atrybucie), także innej niż w anime.
+              </InfoText>
+            )}
           </div>
-          <div className="info-label">
-            <span>
-              <strong>Base set</strong> <span className="muted">· Bakugany z serii</span>
-            </span>
-            <InfoButton open={info === 'base'} onClick={() => toggleInfo('base')} label="Base set" />
-          </div>
-          {info === 'base' && (
-            <InfoText>
-              Liczone są poszczególne Bakugany z tej serii. Wystarczy, że masz danego Bakugana w dowolnej domenie
-              (atrybucie), także innej niż w anime.
-            </InfoText>
-          )}
+          <Donut counter={progress.set} complete={progress.isComplete} />
         </div>
-        <Donut counter={progress.set} complete={progress.isComplete} />
-      </div>
-
-      <div className="stat-bars">
-        <div className="stat">
+        <div className="stat series-card__section">
           <div className="stat__row">
-            <span className="info-label">
-              <span>
-                <strong>Master set</strong> <span className="muted">· Bakugany z anime</span>
+            <span>
+              <span className="info-label">
+                <strong>Master set</strong>
+                <InfoButton open={info === 'master'} onClick={() => toggleInfo('master')} label="Master set" />
               </span>
-              <InfoButton open={info === 'master'} onClick={() => toggleInfo('master')} label="Master set" />
+              <span className="muted small series-card__sub">Bakugany z anime</span>
             </span>
-            <CountLabel counter={progress.masterSet} className="small" />
+            <CountLabel counter={progress.masterSet} />
           </div>
           {info === 'master' && (
             <InfoText>
@@ -103,7 +102,7 @@ export function SeriesPage() {
           />
         </div>
         {view.extra.map((x) => (
-          <div key={x.type} className="stat">
+          <div key={x.type} className="stat series-card__section">
             <TypeCounter
               type={x.type}
               label={`${TYPE_SECTION_LABELS[x.type]} · base set`}
@@ -113,7 +112,7 @@ export function SeriesPage() {
             <TypeCounter type={x.type} label={`${TYPE_SECTION_LABELS[x.type]} · master set`} counter={x.progress.masterSet} />
           </div>
         ))}
-        <div className="muted small stat__footer">
+        <div className="muted small stat__footer series-card__section">
           <span>
             obejrzane {progress.watched.owned}/{progress.watched.total}
           </span>

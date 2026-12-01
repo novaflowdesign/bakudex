@@ -1446,3 +1446,42 @@ label.btn {
 .donut {
   flex: none;
 }
+
+/* Series header card: Base set on top, Master set and the rest below dividers */
+.series-card {
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.series-card--complete {
+  border-color: var(--accent);
+}
+.series-card--complete .hero__count .count {
+  color: var(--accent);
+}
+.series-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.series-card__main {
+  flex: 1;
+  min-width: 0;
+}
+.series-card__section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.series-card__sub {
+  display: block;
+}
+.series-card .stat__row {
+  align-items: center;
+}
+.count {
+  white-space: nowrap;
+}
