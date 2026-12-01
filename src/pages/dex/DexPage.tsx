@@ -141,7 +141,7 @@ export function DexPage() {
 }
 
 const KIND_LABEL: Partial<Record<DexEntry['kind'], string>> = {
-  curiosity: 'ciekawostka',
+  curiosity: 'dodatkowy',
   not_released: 'nie wydano',
 }
 

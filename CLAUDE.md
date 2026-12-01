@@ -16,6 +16,7 @@ Dane wprowadzane ręcznie podczas oglądania: w którym odcinku wystąpił któr
 - **Egzemplarz (owned item)**: Bakugan, który fizycznie posiadam.
 - **Typ**: `bakugan` | `battle_gear` | `trap`. Każdy typ ma osobne liczniki.
 - **Atrybuty**: `pyrus`, `aquos`, `subterra`, `haos`, `darkus`, `ventus`.
+- **Dodatkowe**: w UI tak nazywa się status `curiosity` (Bakugan / wariant „Dodatkowy”, sekcja i zakładka „Dodatkowe”). W tej specyfikacji i w kodzie zostaje dawna nazwa „ciekawostka” / `curiosity`.
 
 ## Schemat bazy (Supabase / Postgres)
 

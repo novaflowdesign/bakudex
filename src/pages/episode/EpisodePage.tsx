@@ -145,7 +145,7 @@ export function EpisodePage() {
 
       {view.curiosities.length > 0 && (
         <>
-          <h2 className="section-title">Ciekawostki</h2>
+          <h2 className="section-title">Dodatkowe</h2>
           <ul className="appearance-list">
             {view.curiosities.map((item) => (
               <AppearanceRow key={item.appearance.id} item={item} onOpen={() => setOpenItem(item)} />

@@ -107,9 +107,9 @@ export function BakuganPage() {
           />
           <span className="muted small">
             {bakugan.status === 'curiosity'
-              ? 'Wszystkie warianty trafiają do Ciekawostek i nie liczą się do procentów.'
+              ? 'Wszystkie warianty trafiają do Dodatkowych i nie liczą się do procentów.'
               : bakugan.status === 'not_released'
-                ? 'Bakugan nie liczy się nigdzie (ani do procentów, ani do Ciekawostek).'
+                ? 'Bakugan nie liczy się nigdzie (ani do procentów, ani do Dodatkowych).'
                 : 'Liczy się do procentów zgodnie ze statusami wariantów.'}
           </span>
         </div>

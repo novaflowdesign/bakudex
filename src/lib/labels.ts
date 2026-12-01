@@ -38,11 +38,11 @@ export const episodeLabel = (number: number, title: string | null) => title || `
 export const BAKUGAN_STATUS_LABELS = {
   active: 'Aktywny',
   not_released: 'Nie wydano',
-  curiosity: 'Ciekawostka',
+  curiosity: 'Dodatkowy',
 } as const
 
 export const VARIANT_STATUS_LABELS = {
   to_collect: 'Do zdobycia',
   not_released: 'Nie wydano',
-  curiosity: 'Ciekawostka',
+  curiosity: 'Dodatkowy',
 } as const

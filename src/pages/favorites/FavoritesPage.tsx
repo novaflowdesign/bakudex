@@ -21,7 +21,7 @@ export function FavoritesPage() {
       <Segmented
         label="Lista"
         value={tab}
-        options={{ favorites: `Ulubione (${favorites.length})`, curiosities: `Ciekawostki (${curiosities.length})` }}
+        options={{ favorites: `Ulubione (${favorites.length})`, curiosities: `Dodatkowe (${curiosities.length})` }}
         onChange={setTab}
       />
 
@@ -29,7 +29,7 @@ export function FavoritesPage() {
         <p className="muted empty">
           {tab === 'favorites'
             ? 'Brak ulubionych. Oznacz wariant gwiazdką ☆ w odcinku albo w szczegółach Bakugana.'
-            : 'Brak ciekawostek. Status „Ciekawostka” ustawisz w odcinku albo w szczegółach Bakugana.'}
+            : 'Brak dodatkowych. Status „Dodatkowy” ustawisz w odcinku albo w szczegółach Bakugana.'}
         </p>
       ) : (
         <ul className="appearance-list list-top">

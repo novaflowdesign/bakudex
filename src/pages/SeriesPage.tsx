@@ -119,7 +119,7 @@ export function SeriesPage() {
           </span>
           {progress.curiosities.total > 0 && (
             <span>
-              Ciekawostki: {progress.curiosities.total} (posiadane {progress.curiosities.owned})
+              Dodatkowe: {progress.curiosities.total} (posiadane {progress.curiosities.owned})
             </span>
           )}
         </div>

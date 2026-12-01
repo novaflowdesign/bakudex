@@ -44,7 +44,7 @@ export type EpisodeStatus = 'unfilled' | 'in_progress' | 'completed'
 export interface EpisodeProgress {
   /** Exact variants from this episode (counted ones only). */
   master: Counter
-  /** "Ciekawostki: N (posiadane M)". */
+  /** "Dodatkowe: N (posiadane M)" (status `curiosity`, shown in the UI as "Dodatkowe"). */
   curiosities: Counter
   status: EpisodeStatus
 }

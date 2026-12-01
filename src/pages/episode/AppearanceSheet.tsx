@@ -38,7 +38,7 @@ export function AppearanceSheet({ item, onClose }: { item: AppearanceView; onClo
       </div>
       {item.bakugan.status !== 'active' && (
         <p className="muted small">
-          Cały Bakugan ma status „{item.bakugan.status === 'curiosity' ? 'Ciekawostka' : 'Nie wydano'}” (zmienisz w
+          Cały Bakugan ma status „{item.bakugan.status === 'curiosity' ? 'Dodatkowy' : 'Nie wydano'}” (zmienisz w
           szczegółach).
         </p>
       )}
