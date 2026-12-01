@@ -62,13 +62,11 @@ export function SeriesPage() {
       <div className={`series-card${progress.isComplete ? ' series-card--complete' : ''}`}>
         <div className="series-card__top">
           <div className="series-card__main">
-            <div className="hero__count">
-              <CountLabel counter={progress.set} />
-            </div>
-            <div className="info-label">
-              <strong>Base set</strong>
+            <div className="info-label series-card__label">
+              Base set
               <InfoButton open={info === 'base'} onClick={() => toggleInfo('base')} label="Base set" />
             </div>
+            <BigCount owned={progress.set.owned} total={progress.set.total} />
             <div className="muted small">Bakugany z serii</div>
             {info === 'base' && (
               <InfoText>
@@ -82,13 +80,16 @@ export function SeriesPage() {
         <div className="stat series-card__section">
           <div className="stat__row">
             <span>
-              <span className="info-label">
-                <strong>Master set</strong>
+              <span className="info-label series-card__label">
+                Master set
                 <InfoButton open={info === 'master'} onClick={() => toggleInfo('master')} label="Master set" />
               </span>
               <span className="muted small series-card__sub">Bakugany z anime</span>
             </span>
-            <CountLabel counter={progress.masterSet} />
+            <span className="series-card__count">
+              <strong>{progress.masterSet.owned}</strong>
+              <span className="muted"> z {progress.masterSet.total}</span>
+            </span>
           </div>
           {info === 'master' && (
             <InfoText>
@@ -160,5 +161,15 @@ export function SeriesPage() {
         ))}
       </ul>
     </section>
+  )
+}
+
+/** "12 z 40": owned large, total smaller and muted. */
+function BigCount({ owned, total }: { owned: number; total: number }) {
+  return (
+    <div className="series-card__big">
+      <strong>{owned}</strong>
+      <span className="muted"> z {total}</span>
+    </div>
   )
 }

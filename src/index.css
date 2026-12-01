@@ -1485,3 +1485,40 @@ label.btn {
 .count {
   white-space: nowrap;
 }
+.series-card__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.series-card__big {
+  margin: 6px 0 2px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.series-card__big strong {
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+.series-card__big .muted {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.series-card--complete .series-card__big strong {
+  color: var(--accent);
+}
+.series-card__count {
+  white-space: nowrap;
+}
+.series-card__count strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.series-card__count .muted {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.series-card__sub {
+  margin-top: 2px;
+}
