@@ -30,6 +30,8 @@ export function VariantThumb({
   const info = attribute ? attributeInfo(attribute) : null
   const photo = url && url !== broken ? url : null
   const badge = info && size >= 32 && (photo || iconUrl)
+  // Corner badge: a fixed circle, the symbol centred inside it.
+  const badgeSize = Math.round(Math.min(26, Math.max(16, size * 0.3)))
 
   return (
     <span
@@ -50,8 +52,8 @@ export function VariantThumb({
         name.charAt(0).toUpperCase()
       )}
       {badge && (
-        <span className="thumb__badge">
-          <AttributeIcon attribute={attribute!} size={Math.max(14, Math.round(size * 0.34))} fallback="dot" />
+        <span className="thumb__badge" style={{ width: badgeSize, height: badgeSize }}>
+          <AttributeIcon attribute={attribute!} size={badgeSize - 4} fallback="dot" />
         </span>
       )}
     </span>
