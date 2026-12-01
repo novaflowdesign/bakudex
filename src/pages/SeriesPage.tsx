@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { InfoButton, InfoText } from '../components/Info'
 import { PhotoSheet } from '../components/PhotoSheet'
 import { CountLabel, Donut, ProgressBar } from '../components/progress'
 import { SeriesArt } from '../components/SeriesArt'
 import { TypeCounter } from '../components/TypeCounter'
 import { useData } from '../data/dataContext'
-import { episodeLabel } from '../lib/labels'
+import { episodeLabel, TYPE_SECTION_LABELS } from '../lib/labels'
 import { computeProgress } from '../progress/computeProgress'
 import { extraTypes, useSettings } from '../settings/settings'
 
@@ -14,6 +15,8 @@ export function SeriesPage() {
   const { data } = useData()
   const series = data.series.find((s) => s.id === seriesId)
   const [photoOpen, setPhotoOpen] = useState(false)
+  const [info, setInfo] = useState<'base' | 'master' | null>(null)
+  const toggleInfo = (which: 'base' | 'master') => setInfo(info === which ? null : which)
   const settings = useSettings()
 
   const view = useMemo(() => {
@@ -61,7 +64,18 @@ export function SeriesPage() {
           <div className="hero__count">
             <CountLabel counter={progress.set} />
           </div>
-          <div className="muted">Set · unikalne Bakugany</div>
+          <div className="info-label">
+            <span>
+              <strong>Base set</strong> <span className="muted">· Bakugany z serii</span>
+            </span>
+            <InfoButton open={info === 'base'} onClick={() => toggleInfo('base')} label="Base set" />
+          </div>
+          {info === 'base' && (
+            <InfoText>
+              Liczone są poszczególne Bakugany z tej serii. Wystarczy, że masz danego Bakugana w dowolnej domenie
+              (atrybucie), także innej niż w anime.
+            </InfoText>
+          )}
         </div>
         <Donut counter={progress.set} complete={progress.isComplete} />
       </div>
@@ -69,11 +83,20 @@ export function SeriesPage() {
       <div className="stat-bars">
         <div className="stat">
           <div className="stat__row">
-            <span>Master set</span>
-            <span className="muted small">
-              unikalne warianty <CountLabel counter={progress.masterSet} />
+            <span className="info-label">
+              <span>
+                <strong>Master set</strong> <span className="muted">· Bakugany z anime</span>
+              </span>
+              <InfoButton open={info === 'master'} onClick={() => toggleInfo('master')} label="Master set" />
             </span>
+            <CountLabel counter={progress.masterSet} className="small" />
           </div>
+          {info === 'master' && (
+            <InfoText>
+              Liczone są Bakugany w tej samej domenie (atrybucie), w której wystąpiły w anime. Jeśli Bakugan pojawił się w
+              kilku domenach, każda liczy się osobno. Ten sam wariant z kilku odcinków liczy się raz.
+            </InfoText>
+          )}
           <ProgressBar
             counter={progress.masterSet}
             complete={progress.masterSet.total > 0 && progress.masterSet.owned === progress.masterSet.total}
@@ -81,8 +104,13 @@ export function SeriesPage() {
         </div>
         {view.extra.map((x) => (
           <div key={x.type} className="stat">
-            <TypeCounter type={x.type} counter={x.progress.set} complete={x.progress.isComplete} />
-            <TypeCounter type={x.type} label="master set (warianty)" counter={x.progress.masterSet} />
+            <TypeCounter
+              type={x.type}
+              label={`${TYPE_SECTION_LABELS[x.type]} · base set`}
+              counter={x.progress.set}
+              complete={x.progress.isComplete}
+            />
+            <TypeCounter type={x.type} label={`${TYPE_SECTION_LABELS[x.type]} · master set`} counter={x.progress.masterSet} />
           </div>
         ))}
         <div className="muted small stat__footer">

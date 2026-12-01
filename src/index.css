@@ -1401,3 +1401,48 @@ label.btn {
   border-radius: var(--radius);
   background: var(--surface);
 }
+
+/* Info explanations */
+.info-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.info-btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  font: italic 700 0.75rem/1 Georgia, serif;
+  cursor: pointer;
+  /* bigger tap area without a bigger icon */
+  position: relative;
+}
+.info-btn::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+.info-btn--on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1a1a1a;
+}
+.info-text {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.donut {
+  flex: none;
+}

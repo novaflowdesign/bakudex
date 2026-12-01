@@ -45,7 +45,7 @@ export function SeriesListPage() {
                 </div>
                 <div className="tile__count">
                   <CountLabel counter={progress.set} />
-                  <span className="muted small">Bakuganów</span>
+                  <span className="muted small">Base set</span>
                 </div>
                 <ProgressBar counter={progress.set} complete={progress.isComplete} />
                 <div className="muted small">

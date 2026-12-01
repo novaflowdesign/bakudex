@@ -172,9 +172,9 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 - Pod paskiem drobno: postęp oglądania (np. „obejrzane 18/52”).
 
 ### 2. Seria (po wejściu)
-- Nagłówek: duża liczba „X of Y — Set” + donut z procentem setu.
+- Nagłówek: duża liczba „X z Y” + podpis **„Base set · Bakugany z serii”** + donut z procentem setu. Przy obu licznikach (Base set, Master set) ikonka ⓘ rozwijająca wyjaśnienie, jak są liczone.
 - Pod nim paski:
-  - **Master set**: posiadane unikalne warianty z anime X/Y (tylko ten jeden pasek; bez osobnego paska zaliczonych odcinków).
+  - **Master set** („Bakugany z anime”): posiadane unikalne warianty z anime X/Y (tylko ten jeden pasek; bez osobnego paska zaliczonych odcinków).
 - Poniżej lista odcinków: numer, tytuł, „X of Y” + pasek **master setu odcinka**; odcinek zaliczony wyróżniony jak ukończona seria; odcinek bez wpisów → „nieuzupełniony”.
 
 ### 3. Odcinek
