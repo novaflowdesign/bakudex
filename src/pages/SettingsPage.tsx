@@ -6,14 +6,36 @@ import { AttributeIcon } from '../components/VariantThumb'
 import { useImages } from '../images/imagesContext'
 import { clearUrlCache } from '../images/urlCache'
 import { ATTRIBUTES } from '../lib/labels'
+import { downloadBackup } from '../settings/backup'
+import { updateSettings, useSettings } from '../settings/settings'
 import { supabase } from '../lib/supabase'
 import type { Attribute } from '../progress/types'
 
 export function SettingsPage() {
   const { session } = useAuth()
+  const { data } = useData()
+  const settings = useSettings()
   return (
     <section>
       <h1 className="page-title">Ustawienia</h1>
+
+      <h2 className="section-title">Liczniki</h2>
+      <p className="muted small">
+        Dodatkowe liczniki na ekranach serii i odcinka, obok licznika Bakuganów. Ustawienie zapisuje się na tym
+        urządzeniu.
+      </p>
+      <ul className="settings-list">
+        <li>
+          <Toggle
+            label="Battle Gear"
+            checked={settings.showBattleGear}
+            onChange={(showBattleGear) => updateSettings({ showBattleGear })}
+          />
+        </li>
+        <li>
+          <Toggle label="Trapy" checked={settings.showTraps} onChange={(showTraps) => updateSettings({ showTraps })} />
+        </li>
+      </ul>
 
       <h2 className="section-title">Ikonki atrybutów</h2>
       <p className="muted small">
@@ -25,6 +47,15 @@ export function SettingsPage() {
           <AttributeIconRow key={a.id} attribute={a.id} label={a.label} color={a.color} />
         ))}
       </ul>
+
+      <h2 className="section-title">Kopia zapasowa</h2>
+      <p className="muted small">
+        Plik JSON ze wszystkimi danymi: serie, odcinki, Bakugany, warianty, wystąpienia i egzemplarze. Zdjęcia zostają
+        w Supabase Storage (w pliku są tylko ich ścieżki).
+      </p>
+      <button className="btn" onClick={() => downloadBackup(data)}>
+        Pobierz kopię (JSON)
+      </button>
 
       <h2 className="section-title">Konto</h2>
       <p className="muted">Zalogowano jako {session?.user.email}</p>
@@ -73,5 +104,15 @@ function AttributeIconRow({ attribute, label, color }: { attribute: Attribute; l
         </button>
       )}
     </li>
+  )
+}
+
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="switch">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="switch__track" aria-hidden />
+      <span>{label}</span>
+    </label>
   )
 }

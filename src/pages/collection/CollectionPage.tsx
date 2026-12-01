@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
+import { Chip } from '../../components/Chip'
 import { VariantSheet } from '../../components/VariantSheet'
 import { AttributeIcon, AttributeTag, VariantThumb } from '../../components/VariantThumb'
 import {
@@ -11,12 +12,12 @@ import {
   type Finish,
 } from '../../collection/collection'
 import { useData } from '../../data/dataContext'
-import { ATTRIBUTES, TYPE_SECTION_LABELS } from '../../lib/labels'
+import { ATTRIBUTES, TYPE_LABELS } from '../../lib/labels'
 import { formatPrice } from '../../lib/price'
 import type { Attribute, BakuganType } from '../../progress/types'
 import { AddOwnedSheet } from './AddOwnedSheet'
 
-const TYPES = Object.keys(TYPE_SECTION_LABELS) as BakuganType[]
+const TYPES = Object.keys(TYPE_LABELS) as BakuganType[]
 const FINISHES: { id: Finish; label: string }[] = [
   { id: 'standard', label: 'Standard' },
   { id: 'translucent', label: 'Translucent' },
@@ -79,7 +80,7 @@ export function CollectionPage() {
       <div className="chips" aria-label="Typ i wykończenie">
         {TYPES.map((t) => (
           <Chip key={t} on={filters.types.has(t)} onClick={() => setFilters({ ...filters, types: toggled(filters.types, t) })}>
-            {TYPE_SECTION_LABELS[t]}
+            {TYPE_LABELS[t]}
           </Chip>
         ))}
         {FINISHES.map((f) => (
@@ -161,30 +162,5 @@ export function CollectionPage() {
       {openVariant && <VariantSheet variantId={openVariant} onClose={() => setOpenVariant(null)} />}
       {adding && <AddOwnedSheet onClose={() => setAdding(false)} />}
     </section>
-  )
-}
-
-function Chip({
-  on,
-  color,
-  ink = '#fff',
-  onClick,
-  children,
-}: {
-  on: boolean
-  color?: string
-  ink?: string
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      className={`chip${on ? ' chip--on' : ''}`}
-      aria-pressed={on}
-      style={on && color ? { background: color, borderColor: color, color: ink } : color ? { borderColor: color } : undefined}
-      onClick={onClick}
-    >
-      {children}
-    </button>
   )
 }

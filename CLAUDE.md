@@ -158,14 +158,14 @@ Danych jest mało (setki rekordów), więc wystarczy pobrać je raz i liczyć po
 
 Zrealizowane w `src/progress/`: `computeProgress(scope, data, type = 'bakugan')`, gdzie `scope` to `episode` / `series` / `overall`. Wejście to wycinki wierszy z bazy (snake_case, bez mapowania). Liczniki mają postać `{ owned, total }`; `percent()` zaokrągla w dół (199/200 → 99%) i zwraca `null` przy `total = 0`.
 
-„Skompletowane” z Dexu jeszcze nie jest zaimplementowane. Do rozstrzygnięcia przy ekranie Dex: czy Bakugan, którego wszystkie warianty z anime są ciekawostkami, jest skompletowany.
+Dex liczy `computeDex(data, filters)` w `src/dex/` (z testami). Rozstrzygnięte: Bakugan, którego wszystkie warianty z anime są ciekawostkami, nie liczy się ani do Złapanych, ani do Skompletowanych (tak jak set); w siatce jest widoczny z numerem i dopiskiem „ciekawostka”. Bakugan `not_released` (albo z samymi niewydanymi wariantami z anime): widoczny, bez numeru, poza licznikami. Bakugany bez wystąpień: grupa „Spoza anime”, bez numeru, poza licznikami.
 
 ## Ekrany
 Inspiracja: aplikacja Dex do Pokémonów (lista setów z paskami, nagłówek setu z donutem, Pokédex z ikonkami).
 Wymaganie stałe: dodanie egzemplarza natychmiast aktualizuje wszystkie liczniki.
 
 ### Dolny pasek (4 zakładki)
-Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym górnym rogu (ikonki atrybutów, wylogowanie, eksport kopii, włączanie liczników Battle Gear / Trapów).
+Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym górnym rogu: ikonki atrybutów; włączanie liczników Battle Gear / Trapów (zapisywane w `localStorage` urządzenia; pokazują set i zaliczone odcinki danego typu na ekranach Serie / Seria / Odcinek); eksport kopii (plik JSON ze wszystkimi tabelami, bez samych zdjęć); wylogowanie.
 
 ### 1. Serie (ekran startowy)
 - Lista kafelków: obrazek serii, nazwa, „X of Y” + pasek postępu **setu** (unikalne Bakugany).
@@ -191,12 +191,12 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 - Przełącznik „obejrzany”.
 
 ### 4. Dex
-- Wyszukiwarka + filtry: seria, atrybut, typ, ulubione.
+- Wyszukiwarka + filtry: typ (jeden naraz, domyślnie Bakugan), seria (dowolne wystąpienie w serii, nie tylko debiut), atrybut (ma wariant w tym atrybucie; OR), ulubione (ma wariant z gwiazdką). Podsumowanie i nagłówki grup liczone dla przefiltrowanej listy. Etykiety typów w filtrach w liczbie pojedynczej („Bakugan”, „Battle Gear”, „Trap”).
 - Karta podsumowania:
   - **Złapane**: Bakugany posiadane w dowolnym atrybucie / wszystkie (= set ogółem) + donut;
   - **Skompletowane**: Bakugany, których wszystkie warianty z anime posiadam / wszystkie.
 - Siatka 3 kolumny, grupowana po serii debiutu, z nagłówkiem grupy „Battle Brawlers — X of Y”.
-- Kafelek: ikonka, nazwa, numer `#N` (kolejność debiutu: seria → odcinek → kolejność dodania). Niezłapane: szarość + przezroczystość jak w odcinku.
+- Kafelek: ikonka, nazwa, numer `#N` (kolejność debiutu: seria → odcinek → kolejność dodania; numeracja osobna dla każdego typu, liczona przed filtrowaniem), ikonki atrybutów wariantów z anime (nieposiadane wyszarzone), gwiazdka = skompletowany. Niezłapane: szarość + przezroczystość jak w odcinku.
 - Szczegóły Bakugana: warianty z atrybutami i statusami (do zdobycia / nie wydano / ciekawostka), posiadane egzemplarze, lista odcinków z wystąpieniami, zdjęcia, edycja nazwy i typu. Dex zastępuje osobny ekran katalogu.
 
 ### 5. Kolekcja
@@ -242,7 +242,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 5. Statusy, Ciekawostki, Ulubione, zdjęcia — podzielone na:
    - 5a. ✅ Szczegóły Bakugana (`#/bakugan/:id`: nazwa, typ, status, notatka, warianty ze statusem / gwiazdką / notatką, „+ Wariant”, wystąpienia, usuwanie), szybka zmiana statusu i gwiazdka w panelu wystąpienia, zakładka Ulubione (Ulubione + Ciekawostki).
    - 5b. ✅ Zdjęcia (Bakugan, wariant, egzemplarz, seria) + ikonki atrybutów wgrywane w Ustawieniach.
-   - 5c. Siatka Dex (Złapane / Skompletowane, filtry, numeracja `#N`) + Ustawienia (liczniki Battle Gear / Trapów, eksport kopii). Dex nie był przypisany do żadnego etapu w pierwotnej kolejności.
+   - 5c. ✅ Siatka Dex (Złapane / Skompletowane, filtry, numeracja `#N`) + Ustawienia (liczniki Battle Gear / Trapów, eksport kopii). Dex nie był przypisany do żadnego etapu w pierwotnej kolejności.
 6. ✅ Deploy na GitHub Pages (workflow działa od etapu 1; każdy push na `main` publikuje stronę).
 
 ## Praca z projektem

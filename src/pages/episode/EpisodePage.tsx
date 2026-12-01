@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { CountLabel, ProgressBar } from '../../components/progress'
 import { AttributeTag, VariantThumb } from '../../components/VariantThumb'
+import { TypeCounter } from '../../components/TypeCounter'
 import { VariantSheet } from '../../components/VariantSheet'
 import { useData } from '../../data/dataContext'
 import { attributeInfo, episodeLabel, TYPE_SECTION_LABELS } from '../../lib/labels'
 import { computeProgress } from '../../progress/computeProgress'
+import { extraTypes, useSettings } from '../../settings/settings'
 import type { BakuganType } from '../../progress/types'
 import { AddAppearance } from './AddAppearance'
 import { AppearanceSheet } from './AppearanceSheet'
@@ -20,6 +22,7 @@ export function EpisodePage() {
   const [openItem, setOpenItem] = useState<AppearanceView | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const [ownedVariant, setOwnedVariant] = useState<string | null>(null)
+  const settings = useSettings()
 
   const series = data.series.find((s) => s.id === seriesId)
   const episode = data.episodes.find((e) => e.series_id === seriesId && e.number === Number(number))
@@ -35,8 +38,12 @@ export function EpisodePage() {
       })).filter((g) => g.items.length > 0),
       curiosities: items.filter((i) => i.participation === 'curiosity'),
       excluded: items.filter((i) => i.participation === 'excluded'),
+      extra: extraTypes(settings).map((type) => ({
+        type,
+        progress: computeProgress({ kind: 'episode', episodeId: episode.id }, data, type),
+      })),
     }
-  }, [data, episode])
+  }, [data, episode, settings])
 
   if (!series || !episode || !view) return <Navigate to={series ? `/series/${series.id}` : '/'} replace />
 
@@ -88,6 +95,14 @@ export function EpisodePage() {
             )}
           </div>
           <ProgressBar counter={progress.master} complete={progress.status === 'completed'} />
+          {view.extra.map((x) => (
+            <TypeCounter
+              key={x.type}
+              type={x.type}
+              counter={x.progress.master}
+              complete={x.progress.status === 'completed'}
+            />
+          ))}
         </div>
         <label className="switch">
           <input

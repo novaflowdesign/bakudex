@@ -3,15 +3,18 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { PhotoSheet } from '../components/PhotoSheet'
 import { CountLabel, Donut, ProgressBar } from '../components/progress'
 import { SeriesArt } from '../components/SeriesArt'
+import { TypeCounter } from '../components/TypeCounter'
 import { useData } from '../data/dataContext'
 import { episodeLabel } from '../lib/labels'
 import { computeProgress } from '../progress/computeProgress'
+import { extraTypes, useSettings } from '../settings/settings'
 
 export function SeriesPage() {
   const { seriesId } = useParams()
   const { data } = useData()
   const series = data.series.find((s) => s.id === seriesId)
   const [photoOpen, setPhotoOpen] = useState(false)
+  const settings = useSettings()
 
   const view = useMemo(() => {
     if (!series) return null
@@ -20,8 +23,12 @@ export function SeriesPage() {
       .filter((e) => e.series_id === series.id)
       .sort((a, b) => a.number - b.number)
       .map((e) => ({ episode: e, progress: computeProgress({ kind: 'episode', episodeId: e.id }, data) }))
-    return { progress, episodes }
-  }, [data, series])
+    const extra = extraTypes(settings).map((type) => ({
+      type,
+      progress: computeProgress({ kind: 'series', seriesId: series.id }, data, type),
+    }))
+    return { progress, episodes, extra }
+  }, [data, series, settings])
 
   if (!series || !view) return <Navigate to="/" replace />
   const { progress, episodes } = view
@@ -76,6 +83,12 @@ export function SeriesPage() {
           </div>
           <ProgressBar counter={progress.animeVariants} />
         </div>
+        {view.extra.map((x) => (
+          <div key={x.type} className="stat">
+            <TypeCounter type={x.type} counter={x.progress.set} complete={x.progress.isComplete} />
+            <TypeCounter type={x.type} label="zaliczone odcinki" counter={x.progress.masterSet} />
+          </div>
+        ))}
         <div className="muted small stat__footer">
           <span>
             obejrzane {progress.watched.owned}/{progress.watched.total}

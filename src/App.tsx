@@ -5,9 +5,9 @@ import { RequireAuth } from './auth/RequireAuth'
 import { AppLayout } from './components/AppLayout'
 import { BakuganPage } from './pages/bakugan/BakuganPage'
 import { CollectionPage } from './pages/collection/CollectionPage'
+import { DexPage } from './pages/dex/DexPage'
 import { EpisodePage } from './pages/episode/EpisodePage'
 import { FavoritesPage } from './pages/favorites/FavoritesPage'
-import { Placeholder } from './pages/Placeholder'
 import { SeriesListPage } from './pages/SeriesListPage'
 import { SeriesPage } from './pages/SeriesPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -31,7 +31,7 @@ export default function App() {
             <Route index element={<SeriesListPage />} />
             <Route path="series/:seriesId" element={<SeriesPage />} />
             <Route path="series/:seriesId/episode/:number" element={<EpisodePage />} />
-            <Route path="dex" element={<Placeholder title="Dex" />} />
+            <Route path="dex" element={<DexPage />} />
             <Route path="collection" element={<CollectionPage />} />
             <Route path="favorites" element={<FavoritesPage />} />
             <Route path="bakugan/:bakuganId" element={<BakuganPage />} />
