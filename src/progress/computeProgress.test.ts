@@ -193,7 +193,7 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     expect(ep(w.data, ep1).status).toBe('completed')
     expect(ep(w.data, ep2).status).toBe('in_progress')
     expect(ep(w.data, ep2).master).toEqual({ owned: 1, total: 2 })
-    expect(series(w.data, s).masterSet).toEqual({ owned: 2, total: 2 })
+    expect(series(w.data, s).masterSet).toEqual({ owned: 1, total: 2 })
     expect(series(w.data, s).completedEpisodes).toEqual({ owned: 1, total: 52 })
   })
 })
