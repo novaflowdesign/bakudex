@@ -2,9 +2,19 @@
 <html lang="pl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!-- Icons: relative paths, so they work under the /bakudex/ base on GitHub Pages -->
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" href="./bakudex-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1b1b24" />
+    <meta name="theme-color" content="#14141c" />
+    <!-- Home screen app on iPhone: name under the icon, status bar over the dark top bar
+         (the top bar already pads for the safe area) -->
+    <meta name="apple-mobile-web-app-title" content="Bakudex" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Bakudex</title>
   </head>
   <body>
