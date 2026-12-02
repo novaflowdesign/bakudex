@@ -1522,3 +1522,16 @@ label.btn {
 .series-card__sub {
   margin-top: 2px;
 }
+.attr-label__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.25);
+}
+.attr-label__icon .attr-icon {
+  display: block;
+}

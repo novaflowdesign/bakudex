@@ -93,9 +93,15 @@ export function AttributeTag({ attribute }: { attribute: Attribute }) {
 
 /** Label with the attribute symbol, for coloured attribute buttons. */
 export function AttributeLabel({ attribute }: { attribute: Attribute }) {
+  const iconUrl = useAttributeIconUrl(attribute)
   return (
     <span className="attr-label">
-      <AttributeIcon attribute={attribute} size={22} />
+      {/* Dark disc behind the symbol: the button has the same colour as the symbol itself. */}
+      {iconUrl && (
+        <span className="attr-label__icon">
+          <img className="attr-icon" src={iconUrl} width={20} height={20} alt="" />
+        </span>
+      )}
       {attributeInfo(attribute).label}
     </span>
   )
