@@ -1652,3 +1652,7 @@ label.btn {
   align-items: center;
   gap: 3px;
 }
+.switch--disabled {
+  opacity: 0.45;
+  cursor: default;
+}

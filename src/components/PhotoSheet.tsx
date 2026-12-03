@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useData, type ImageTable } from '../data/dataContext'
 import { useImages, useImageUrl } from '../images/imagesContext'
 import { fullPath, type ImageKind } from '../images/paths'
-import { whiteBackgroundVersion } from '../images/resize'
+import { whiteBackgroundVersion, type WhitenSkip } from '../images/resize'
 import { usePhotoUpload } from '../images/usePhotoUpload'
 import { BottomSheet } from './BottomSheet'
 
@@ -18,10 +18,19 @@ const WHITEN_TABLES: ReadonlySet<ImageTable> = new Set(['bakugans', 'variants'])
 
 interface Review {
   original: Blob
-  white: Blob
+  /** Null when the background could not be turned white (see `skip`). */
+  white: Blob | null
+  skip?: WhitenSkip
   originalUrl: string
-  whiteUrl: string
+  whiteUrl: string | null
   useWhite: boolean
+}
+
+const SKIP_REASON: Record<WhitenSkip, string> = {
+  white: 'Tło jest już białe, nie ma czego wycinać.',
+  not_uniform:
+    'Nie da się wyciąć tła automatycznie: przy krawędziach zdjęcia tło jest niejednolite (np. biurko, kilka kolorów). Najlepiej działa zdjęcie na jednolitym tle.',
+  no_subject: 'Nie da się wyciąć tła: całe zdjęcie ma prawie jeden kolor.',
 }
 
 /** Large preview of a photo with change / remove. */
@@ -53,7 +62,7 @@ export function PhotoSheet({
   const url = path && !failed.has(fullPath(path)) ? (full ?? thumb) : thumb
 
   function closeReview() {
-    if (review) for (const u of [review.originalUrl, review.whiteUrl]) URL.revokeObjectURL(u)
+    if (review) for (const u of [review.originalUrl, review.whiteUrl]) if (u) URL.revokeObjectURL(u)
     setReview(null)
   }
 
@@ -61,19 +70,16 @@ export function PhotoSheet({
     if (!WHITEN_TABLES.has(table)) return pick(file)
     setChecking(true)
     try {
-      const white = await whiteBackgroundVersion(file)
-      // Already white or textured background: save as is, no extra step.
-      if (white) {
-        setReview({
-          original: file,
-          white,
-          originalUrl: URL.createObjectURL(file),
-          whiteUrl: URL.createObjectURL(white),
-          useWhite: true,
-        })
-      } else {
-        await pick(file)
-      }
+      // Always show the preview, so it is clear whether the background was cut.
+      const { blob: white, skip } = await whiteBackgroundVersion(file)
+      setReview({
+        original: file,
+        white,
+        skip,
+        originalUrl: URL.createObjectURL(file),
+        whiteUrl: white && URL.createObjectURL(white),
+        useWhite: !!white,
+      })
     } catch (e) {
       notify(e instanceof Error ? e.message : 'Nie udało się przetworzyć zdjęcia.')
     } finally {
@@ -85,26 +91,29 @@ export function PhotoSheet({
     return (
       <BottomSheet title={title} onClose={onClose}>
         <div className="photo-preview photo-preview--white">
-          <img src={review.useWhite ? review.whiteUrl : review.originalUrl} alt={title} />
+          <img src={review.useWhite && review.whiteUrl ? review.whiteUrl : review.originalUrl} alt={title} />
         </div>
-        <label className="switch">
+        <label className={`switch${review.white ? '' : ' switch--disabled'}`}>
           <input
             type="checkbox"
             checked={review.useWhite}
+            disabled={!review.white}
             onChange={(e) => setReview({ ...review, useWhite: e.target.checked })}
           />
           <span className="switch__track" aria-hidden />
           <span>Białe tło</span>
         </label>
         <p className="muted small">
-          Tło zostało zamienione na białe. Jeśli wycięło kawałek Bakugana, wyłącz przełącznik i zapisz oryginał.
+          {review.white
+            ? 'Tło zostało zamienione na białe. Jeśli wycięło kawałek Bakugana, wyłącz przełącznik i zapisz oryginał.'
+            : SKIP_REASON[review.skip ?? 'not_uniform']}
         </p>
         <div className="sheet__actions">
           <button
             className="btn btn--primary"
             disabled={busy}
             onClick={async () => {
-              await pick(review.useWhite ? review.white : review.original)
+              await pick(review.useWhite && review.white ? review.white : review.original)
               closeReview()
             }}
           >
