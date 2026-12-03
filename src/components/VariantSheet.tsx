@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../data/dataContext'
-import type { OwnedItem } from '../data/types'
+import type { Bakugan, OwnedItem, Variant } from '../data/types'
 import { attributeInfo } from '../lib/labels'
 import { usePhotoUpload } from '../images/usePhotoUpload'
 import { formatPrice } from '../lib/price'
@@ -34,7 +34,8 @@ export function VariantSheet({ variantId, onClose }: { variantId: string; onClos
         <ItemEditor
           key={editing.id}
           item={editing}
-          name={bakugan.name}
+          variant={variant}
+          bakugan={bakugan}
           isLast={items.length === 1}
           onDone={() => setEditingId(null)}
         />
@@ -59,9 +60,13 @@ export function VariantSheet({ variantId, onClose }: { variantId: string; onClos
               <li key={item.id}>
                 <button className="copy-row" onClick={() => setEditingId(item.id)}>
                   <span className="copy-row__num">#{i + 1}</span>
-                  {item.image_path && (
-                    <VariantThumb name={bakugan.name} owned size={36} paths={[item.image_path]} />
-                  )}
+                  <VariantThumb
+                    name={bakugan.name}
+                    attribute={variant.attribute}
+                    owned
+                    size={36}
+                    paths={[item.image_path, variant.image_path, bakugan.image_path]}
+                  />
                   <span className="copy-row__main">
                     <FinishTag finish={item.finish} />
                     {item.notes && <span className="muted small">{item.notes}</span>}
@@ -90,12 +95,14 @@ export function VariantSheet({ variantId, onClose }: { variantId: string; onClos
 
 function ItemEditor({
   item,
-  name,
+  variant,
+  bakugan,
   isLast,
   onDone,
 }: {
   item: OwnedItem
-  name: string
+  variant: Variant
+  bakugan: Bakugan
   isLast: boolean
   onDone: () => void
 }) {
@@ -112,7 +119,7 @@ function ItemEditor({
 
   return (
     <>
-      <ItemPhoto item={item} name={name} />
+      <ItemPhoto item={item} variant={variant} bakugan={bakugan} />
       <OwnedFields draft={draft} onChange={setDraft} />
       <div className="sheet__actions">
         <button className="btn btn--primary" disabled={!fields} onClick={save}>
@@ -147,18 +154,36 @@ function ItemEditor({
 }
 
 /** Own photo of a copy. Saved at once (independent of the form's Zapisz). */
-function ItemPhoto({ item, name }: { item: OwnedItem; name: string }) {
+/**
+ * Photo of a copy. Shows the same picture as its collection tile: the copy's own
+ * photo, otherwise the variant's, otherwise the Bakugan's.
+ */
+function ItemPhoto({ item, variant, bakugan }: { item: OwnedItem; variant: Variant; bakugan: Bakugan }) {
   const { setImage } = useData()
   const { pick, busy } = usePhotoUpload((image) => setImage('owned_items', item.id, image), 'owned')
   const [confirmRemove, setConfirmRemove] = useState(false)
   return (
     <div className="item-photo">
-      <VariantThumb name={name} owned size={72} paths={[item.image_path]} />
+      <VariantThumb
+        name={bakugan.name}
+        attribute={variant.attribute}
+        owned
+        size={72}
+        paths={[item.image_path, variant.image_path, bakugan.image_path]}
+      />
       <div className="item-photo__actions">
-        <span className="muted small">Zdjęcie egzemplarza</span>
+        <span className="muted small">
+          {item.image_path
+            ? 'Własne zdjęcie tej pozycji'
+            : variant.image_path
+              ? 'Zdjęcie wariantu. Możesz dodać własne zdjęcie tej pozycji.'
+              : bakugan.image_path
+                ? 'Zdjęcie Bakugana. Możesz dodać własne zdjęcie tej pozycji.'
+                : 'Brak zdjęcia.'}
+        </span>
         <FileButton
           small
-          label={busy ? 'Przetwarzanie…' : item.image_path ? 'Zmień' : 'Dodaj zdjęcie'}
+          label={busy ? 'Przetwarzanie…' : item.image_path ? 'Zmień zdjęcie' : 'Dodaj własne zdjęcie'}
           disabled={busy}
           onFile={pick}
         />
