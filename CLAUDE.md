@@ -253,6 +253,7 @@ Serie · Dex · [kulka] · Kolekcja · Ulubione, każda zakładka z ikonką (SVG
 - Pracujemy etapami: najpierw plan do akceptacji, potem kod; po etapie podsumowanie i lista rzeczy do sprawdzenia. Niejasności w specyfikacji zgłaszać pytaniem, nie zgadywać.
 - Po ukończeniu zmian od razu commit **i push** na `main` (bez pytania). Użytkownik testuje na produkcji (GitHub Pages, telefon), nie przez `npm run dev`. Po pushu poczekać na wynik deployu (`gh run watch`) i dopiero wtedy podsumować.
 - Lokalne pliki, które nie mogą trafić do publicznego repo (np. grafiki z wiki), trzymać w `private/` (gitignore). Przy commicie dodawać pliki świadomie, nie ślepo `git add -A`.
+- Dolny margines iPhone'a (pasek home): CSS używa `var(--safe-bottom)` zamiast `env(safe-area-inset-bottom)`; `src/lib/safeArea.ts` ustala go raz na stałe (największa zmierzona wartość, zapamiętana w `localStorage`), bo iOS zmienia ten margines w trakcie działania i pasek skakał.
 - Routing: `HashRouter` (GitHub Pages nie ma przepisywania adresów). Vite `base: '/bakudex/'` przy buildzie.
 - Logowanie: e-mail + hasło, rejestracja wyłączona, jedno konto założone w panelu Supabase. Klient w trybie PKCE.
 - Klucze: `.env.local` (lokalnie) i GitHub Secrets `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (CI). Tylko anon / publishable key, nigdy `service_role`.

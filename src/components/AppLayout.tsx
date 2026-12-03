@@ -46,7 +46,7 @@ export function AppLayout() {
             ))}
             <div className="tabbar__center">
               <button className="add-ball" onClick={() => setAdding(true)} aria-label="Dodaj Bakugana do kolekcji">
-                <AddBallIcon />
+                <AddBallIcon size={54} />
               </button>
             </div>
             {tabs.slice(2).map((t) => (
