@@ -1,3 +1,5 @@
+import { whitenBackground } from './background'
+
 /** Scales (width, height) so the longer side is at most `max`. Never upscales. */
 export function fitWithin(width: number, height: number, max: number): { width: number; height: number } {
   const scale = Math.min(1, max / Math.max(width, height))
@@ -66,6 +68,39 @@ export async function encodeImage(file: Blob, sizes: number[]): Promise<{ type: 
       blobs.push(blob)
     }
     return { type, blobs }
+  } finally {
+    decoded.close()
+  }
+}
+
+/** Working size for background processing (same as the large preview). */
+const WHITEN_MAX = 1024
+
+/**
+ * Version of the photo with the background turned white (see `whitenBackground`),
+ * as a lossless PNG ready for `encodeImage`. Null when nothing changes
+ * (already white, textured background, no clear subject).
+ */
+export async function whiteBackgroundVersion(file: Blob): Promise<Blob | null> {
+  let decoded: Decoded
+  try {
+    decoded = await decode(file)
+  } catch {
+    throw new Error('Nie udało się odczytać zdjęcia (nieobsługiwany format?).')
+  }
+  try {
+    const { width, height } = fitWithin(decoded.width, decoded.height, WHITEN_MAX)
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return null
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(decoded.source, 0, 0, width, height)
+    const pixels = ctx.getImageData(0, 0, width, height)
+    if (!whitenBackground(pixels).changed) return null
+    ctx.putImageData(pixels, 0, 0)
+    return await toBlob(canvas, 'image/png', 1)
   } finally {
     decoded.close()
   }

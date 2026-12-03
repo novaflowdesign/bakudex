@@ -8,7 +8,7 @@ export function usePhotoUpload(onReady: (image: PreparedImage) => void, kind: Im
   const { prepare } = useImages()
   const { notify } = useData()
   const [busy, setBusy] = useState(false)
-  async function pick(file: File) {
+  async function pick(file: Blob) {
     setBusy(true)
     try {
       onReady(await prepare(file, kind))

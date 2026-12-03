@@ -1535,3 +1535,6 @@ label.btn {
 .attr-label__icon .attr-icon {
   display: block;
 }
+.photo-preview--white {
+  background: #fff;
+}
