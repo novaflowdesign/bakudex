@@ -23,7 +23,11 @@ export function AppLayout() {
   const [adding, setAdding] = useState(false)
 
   // Router does not reset scroll; start each screen at the top.
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  // Braces matter: newer browsers return a Promise from scrollTo, and React
+  // would call a returned value as the effect's cleanup (crash on navigation).
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     // DataProvider lives inside the authenticated layout: data loads after
