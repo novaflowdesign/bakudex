@@ -12,7 +12,7 @@ export type EpisodeRow = Pick<Row<'episodes'>, 'id' | 'series_id' | 'watched'>
 export type BakuganRow = Pick<Row<'bakugans'>, 'id' | 'type' | 'status'>
 export type VariantRow = Pick<Row<'variants'>, 'id' | 'bakugan_id' | 'status'>
 export type AppearanceRow = Pick<Row<'appearances'>, 'episode_id' | 'variant_id'>
-export type OwnedItemRow = Pick<Row<'owned_items'>, 'variant_id'>
+export type OwnedItemRow = Pick<Row<'owned_items'>, 'variant_id' | 'finish'>
 
 export interface ProgressData {
   series: readonly SeriesRow[]

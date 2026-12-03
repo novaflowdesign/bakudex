@@ -5,17 +5,20 @@ import { Segmented, StarButton } from '../../components/Segmented'
 import { VariantSheet } from '../../components/VariantSheet'
 import { AttributeIcon, AttributeLabel, VariantThumb } from '../../components/VariantThumb'
 import { useData } from '../../data/dataContext'
-import type { Bakugan, Variant } from '../../data/types'
+import type { Bakugan, OwnedItem, Variant } from '../../data/types'
 import {
   ATTRIBUTES,
   attributeInfo,
   BAKUGAN_STATUS_LABELS,
+  shownBakuganStatus,
+  shownVariantStatus,
   TYPE_LABELS,
-  VARIANT_STATUS_LABELS,
-} from '../../lib/labels'
+  VARIANT_STATUS_LABELS, FINISH_LABELS } from '../../lib/labels'
+import { parsePrice, priceToInput } from '../../lib/price'
 import { seriesShort } from '../../lists/lists'
 import type { Attribute } from '../../progress/types'
 import { CloseButton } from '../../components/CloseButton'
+import { FinishIcon, FinishTag } from '../../components/FinishIcon'
 
 const ATTRIBUTE_ORDER = new Map(ATTRIBUTES.map((a, i) => [a.id, i]))
 
@@ -36,9 +39,16 @@ export function BakuganPage() {
       .filter((v) => v.bakugan_id === bakugan.id)
       .sort((a, b) => ATTRIBUTE_ORDER.get(a.attribute)! - ATTRIBUTE_ORDER.get(b.attribute)!)
     const variantById = new Map(variants.map((v) => [v.id, v]))
-    const ownedCount = new Map<string, number>()
+    // Positions (owned copies) per variant: Standard first, then by order of entry.
+    const itemsByVariant = new Map<string, OwnedItem[]>()
     for (const o of data.ownedItems) {
-      if (variantById.has(o.variant_id)) ownedCount.set(o.variant_id, (ownedCount.get(o.variant_id) ?? 0) + 1)
+      if (!variantById.has(o.variant_id)) continue
+      const list = itemsByVariant.get(o.variant_id) ?? []
+      list.push(o)
+      itemsByVariant.set(o.variant_id, list)
+    }
+    for (const list of itemsByVariant.values()) {
+      list.sort((a, b) => (a.finish === b.finish ? a.created_at.localeCompare(b.created_at) : a.finish === 'standard' ? -1 : 1))
     }
 
     // Episodes with this Bakugan, grouped by series, each with the attributes seen.
@@ -62,11 +72,11 @@ export function BakuganPage() {
       }))
       .filter((g) => g.episodes.length > 0)
 
-    return { variants, ownedCount, groups }
+    return { variants, itemsByVariant, groups }
   }, [bakugan, data])
 
   if (!bakugan || !view) return <Navigate to="/" replace />
-  const totalOwned = [...view.ownedCount.values()].reduce((a, b) => a + b, 0)
+  const totalOwned = [...view.itemsByVariant.values()].reduce((a, b) => a + b.length, 0)
   const missingAttributes = ATTRIBUTES.filter((a) => !view.variants.some((v) => v.attribute === a.id))
 
   return (
@@ -102,16 +112,14 @@ export function BakuganPage() {
           Status Bakugana
           <Segmented
             label="Status Bakugana"
-            value={bakugan.status}
+            value={shownBakuganStatus(bakugan.status)}
             options={BAKUGAN_STATUS_LABELS}
             onChange={(status) => updateBakugan(bakugan.id, { status })}
           />
           <span className="muted small">
-            {bakugan.status === 'curiosity'
-              ? 'Wszystkie warianty trafiają do Dodatkowych i nie liczą się do procentów.'
-              : bakugan.status === 'not_released'
-                ? 'Bakugan nie liczy się nigdzie (ani do procentów, ani do Dodatkowych).'
-                : 'Liczy się do procentów zgodnie ze statusami wariantów.'}
+            {bakugan.status === 'active'
+              ? 'Liczy się do procentów zgodnie ze statusami wariantów.'
+              : 'Wszystkie warianty trafiają do Dodatkowych i nie liczą się do procentów.'}
           </span>
         </div>
       </div>
@@ -124,7 +132,7 @@ export function BakuganPage() {
             key={v.id}
             variant={v}
             bakugan={bakugan}
-            owned={view.ownedCount.get(v.id) ?? 0}
+            items={view.itemsByVariant.get(v.id) ?? []}
             onOpenOwned={() => setOpenVariant(v.id)}
           />
         ))}
@@ -220,15 +228,15 @@ export function BakuganPage() {
 function VariantRow({
   variant,
   bakugan,
-  owned,
+  items,
   onOpenOwned,
 }: {
   variant: Variant
   bakugan: Bakugan
-  owned: number
+  items: OwnedItem[]
   onOpenOwned: () => void
 }) {
-  const { updateVariant } = useData()
+  const { updateVariant, addOwnedItem } = useData()
   const [photoOpen, setPhotoOpen] = useState(false)
   const info = attributeInfo(variant.attribute)
   return (
@@ -238,7 +246,7 @@ function VariantRow({
           <VariantThumb
             name={bakugan.name}
             attribute={variant.attribute}
-            owned={owned > 0}
+            owned={items.length > 0}
             size={48}
             paths={[variant.image_path, bakugan.image_path]}
           />
@@ -247,9 +255,6 @@ function VariantRow({
           <AttributeIcon attribute={variant.attribute} size={18} />
           {info.label}
         </span>
-        <button className="owned-pill" onClick={onOpenOwned}>
-          {owned > 0 ? `Posiadane: ${owned}` : 'Brak'} ›
-        </button>
         <StarButton
           on={variant.is_favorite}
           onToggle={() => updateVariant(variant.id, { is_favorite: !variant.is_favorite })}
@@ -258,17 +263,25 @@ function VariantRow({
       <Segmented
         label={`Status ${info.label}`}
         small
-        value={variant.status}
+        value={shownVariantStatus(variant.status)}
         options={VARIANT_STATUS_LABELS}
         onChange={(status) => updateVariant(variant.id, { status })}
       />
-      <NotesEditor
-        key={`vnotes-${variant.id}`}
-        placeholder="Notatka, np. ~300 zł na eBayu"
-        value={variant.notes}
-        onSave={(notes) => updateVariant(variant.id, { notes })}
-        compact
-      />
+      {items.length > 0 && (
+        <ul className="positions">
+          {items.map((item) => (
+            <PositionRow key={item.id} item={item} onMore={onOpenOwned} />
+          ))}
+        </ul>
+      )}
+      <div className="positions__add">
+        <span className="muted small">{items.length === 0 ? 'Nie masz tego wariantu.' : 'Dodaj pozycję:'}</span>
+        {(['standard', 'translucent'] as const).map((finish) => (
+          <button key={finish} className="btn btn--small" onClick={() => addOwnedItem(variant.id, { finish })}>
+            + <FinishIcon finish={finish} size={16} /> {FINISH_LABELS[finish]}
+          </button>
+        ))}
+      </div>
       {photoOpen && (
         <PhotoSheet
           title={`${bakugan.name} ${info.label}: zdjęcie`}
@@ -410,5 +423,55 @@ function NotesEditor({
     </label>
   ) : (
     field
+  )
+}
+
+/**
+ * One owned copy (position): finish, price and note editable in place,
+ * saved when leaving the field. "›" opens the copy panel (photo, delete).
+ */
+function PositionRow({ item, onMore }: { item: OwnedItem; onMore: () => void }) {
+  const { updateOwnedItem } = useData()
+  const [price, setPrice] = useState(priceToInput(item.price))
+  const [notes, setNotes] = useState(item.notes ?? '')
+  const parsed = parsePrice(price)
+  return (
+    <li className="position">
+      <div className="position__top">
+        <FinishTag finish={item.finish} />
+        {item.finish === 'translucent' && <span className="muted small">Dodatkowy</span>}
+        <label className="position__price">
+          <input
+            type="text"
+            inputMode="decimal"
+            placeholder="Cena"
+            value={price}
+            aria-label="Cena (zł)"
+            aria-invalid={parsed === undefined}
+            onChange={(e) => setPrice(e.target.value)}
+            onBlur={() => {
+              if (parsed !== undefined && parsed !== item.price) updateOwnedItem(item.id, { price: parsed })
+            }}
+          />
+          <span className="muted small">zł</span>
+        </label>
+        <button className="position__more" onClick={onMore} aria-label="Szczegóły egzemplarza (zdjęcie, usuwanie)">
+          ›
+        </button>
+      </div>
+      {parsed === undefined && <span className="error small">Wpisz kwotę, np. 49,99</span>}
+      <input
+        type="text"
+        className="position__note"
+        placeholder="Notatka"
+        value={notes}
+        aria-label="Notatka"
+        onChange={(e) => setNotes(e.target.value)}
+        onBlur={() => {
+          const next = notes.trim() || null
+          if (next !== item.notes) updateOwnedItem(item.id, { notes: next })
+        }}
+      />
+    </li>
   )
 }

@@ -142,7 +142,7 @@ export function DexPage() {
 
 const KIND_LABEL: Partial<Record<DexEntry['kind'], string>> = {
   curiosity: 'dodatkowy',
-  not_released: 'nie wydano',
+  not_released: 'dodatkowy',
 }
 
 function DexTile({ entry }: { entry: DexEntry }) {

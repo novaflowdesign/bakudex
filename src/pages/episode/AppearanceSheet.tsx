@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { BottomSheet } from '../../components/BottomSheet'
 import { Segmented, StarButton } from '../../components/Segmented'
 import { useData } from '../../data/dataContext'
-import { attributeInfo, VARIANT_STATUS_LABELS } from '../../lib/labels'
+import { attributeInfo, shownVariantStatus, VARIANT_STATUS_LABELS } from '../../lib/labels'
 import type { AppearanceView } from './appearanceView'
 
 export function AppearanceSheet({ item, onClose }: { item: AppearanceView; onClose: () => void }) {
@@ -27,7 +27,7 @@ export function AppearanceSheet({ item, onClose }: { item: AppearanceView; onClo
         <Segmented
           label="Status wariantu"
           small
-          value={variant.status}
+          value={shownVariantStatus(variant.status)}
           options={VARIANT_STATUS_LABELS}
           onChange={(status) => updateVariant(variant.id, { status })}
         />
@@ -37,10 +37,7 @@ export function AppearanceSheet({ item, onClose }: { item: AppearanceView; onClo
         />
       </div>
       {item.bakugan.status !== 'active' && (
-        <p className="muted small">
-          Cały Bakugan ma status „{item.bakugan.status === 'curiosity' ? 'Dodatkowy' : 'Nie wydano'}” (zmienisz w
-          szczegółach).
-        </p>
+        <p className="muted small">Cały Bakugan ma status „Dodatkowy” (zmienisz w szczegółach).</p>
       )}
       <label className="field">
         Notatka

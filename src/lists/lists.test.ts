@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AppData, Bakugan, Variant } from '../data/types'
 import type { Attribute } from '../progress/types'
-import { curiosityVariants, favoriteVariants, formatEpisodeRefs, seriesShort } from './lists'
+import { curiosityVariants, favoriteVariants, formatEpisodeRefs, seriesShort, translucentItems } from './lists'
 
 function fixture() {
   const base = { user_id: 'u', created_at: '' }
@@ -36,13 +36,14 @@ function fixture() {
   let seq = 0
   const appear = (episodeId: string, v: Variant) =>
     data.appearances.push({ ...base, id: `a${++seq}`, episode_id: episodeId, variant_id: v.id, note: null })
-  const own = (v: Variant) =>
+  const own = (v: Variant, finish: 'standard' | 'translucent' = 'standard', created_at = '') =>
     data.ownedItems.push({
       ...base,
+      created_at,
       id: `o${++seq}`,
       variant_id: v.id,
       g_power: null,
-      finish: 'standard',
+      finish,
       price: null,
       notes: null,
       image_path: null,
@@ -100,5 +101,20 @@ describe('seriesShort', () => {
   it('inicjały nazwy serii', () => {
     expect(seriesShort({ name: 'Battle Brawlers' })).toBe('BB')
     expect(seriesShort({ name: 'Gundalian Invaders' })).toBe('GI')
+  })
+})
+
+describe('translucentItems', () => {
+  it('tylko egzemplarze Translucent, najnowsze pierwsze', () => {
+    const { data, bakugan, variant, own } = fixture()
+    const m = variant(bakugan('Mantris'), 'darkus')
+    const d = variant(bakugan('Dragonoid'), 'pyrus')
+    own(m, 'standard', '2026-01-01')
+    own(m, 'translucent', '2026-01-02')
+    own(d, 'translucent', '2026-01-03')
+    expect(translucentItems(data).map((e) => `${e.bakugan.name} ${e.variant.attribute}`)).toEqual([
+      'Dragonoid pyrus',
+      'Mantris darkus',
+    ])
   })
 })

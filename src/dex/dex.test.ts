@@ -50,13 +50,13 @@ function fixture() {
   }
   const appear = (episodeId: string, v: Variant) =>
     data.appearances.push({ ...base, id: `a${++seq}`, episode_id: episodeId, variant_id: v.id, note: null, created_at: ts() })
-  const own = (v: Variant) =>
+  const own = (v: Variant, finish: 'standard' | 'translucent' = 'standard') =>
     data.ownedItems.push({
       ...base,
       id: `o${++seq}`,
       variant_id: v.id,
       g_power: null,
-      finish: 'standard',
+      finish,
       price: null,
       notes: null,
       image_path: null,
@@ -196,5 +196,17 @@ describe('computeDex', () => {
     appear('bb1', variant(b, 'pyrus'))
     appear('bb1', variant(b, 'aquos', { image_path: 'u/variants/x.webp' }))
     expect(computeDex(data).groups[0].entries[0].imagePaths).toEqual([null, 'u/variants/x.webp'])
+  })
+
+  it('tylko Translucent: złapany, ale nie skompletowany (Master set liczy Standard)', () => {
+    const { data, bakugan, variant, appear, own } = fixture()
+    const v = variant(bakugan('Mantris'), 'darkus')
+    appear('bb1', v)
+    own(v, 'translucent')
+    const dex = computeDex(data)
+    expect(dex.groups[0].entries[0]).toMatchObject({ caught: true, complete: false })
+    expect(dex.groups[0].entries[0].dots).toEqual([{ attribute: 'darkus', owned: false }])
+    expect(dex.caught).toEqual({ owned: 1, total: 1 })
+    expect(dex.complete).toEqual({ owned: 0, total: 1 })
   })
 })

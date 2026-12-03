@@ -16,6 +16,8 @@ Dane wprowadzane ręcznie podczas oglądania: w którym odcinku wystąpił któr
 - **Egzemplarz (owned item)**: Bakugan, który fizycznie posiadam.
 - **Typ**: `bakugan` | `battle_gear` | `trap`. Każdy typ ma osobne liczniki.
 - **Atrybuty**: `pyrus`, `aquos`, `subterra`, `haos`, `darkus`, `ventus`.
+- **Wykończenie**: `standard` / `translucent`. Każdy egzemplarz to osobna pozycja (osobny kafelek, cena, notatka). Translucent nie występował w anime, więc jest zawsze **Dodatkowy**: liczy się do Base setu (posiadam Bakugana), ale nie do żadnego Master setu (odcinek, seria, Skompletowane w Dexie). Master set liczy tylko egzemplarze Standard (`isStandard()` w `computeProgress.ts`).
+- **Statusy w UI**: tylko **Aktywny** / **Dodatkowy** (dla Bakugana i dla wariantu; „Do zdobycia” = Aktywny). `not_released` zostaje w enumie bazy i w logice, ale nie jest oferowany; gdyby się pojawił, UI pokazuje go jako „Dodatkowy”.
 - **Dodatkowe**: w UI tak nazywa się status `curiosity` (Bakugan / wariant „Dodatkowy”, sekcja i zakładka „Dodatkowe”). W tej specyfikacji i w kodzie zostaje dawna nazwa „ciekawostka” / `curiosity`.
 
 ## Schemat bazy (Supabase / Postgres)
@@ -70,7 +72,7 @@ Seed (zweryfikowane, wpisane do bazy przez `supabase/seed_series.sql`):
 | status | enum `to_collect` / `not_released` / `curiosity` | default `to_collect` |
 | image_path | text null | ścieżka w Supabase Storage |
 | is_favorite | bool default false | zakładka Ulubione |
-| notes | text null | np. "~300 zł na eBayu" |
+| notes | text null | **nieużywane w UI** (notatka jest przy pozycji / egzemplarzu); kolumna zostaje w bazie |
 
 Wariant tworzony jest automatycznie przy pierwszym wystąpieniu albo pierwszym egzemplarzu danej pary. Można go też dodać ręcznie w szczegółach Bakugana („+ Wariant”), np. żeby oznaczyć gwiazdką wariant spoza anime, którego jeszcze nie mam.
 To, że wariant jest „z anime”, wynika z istnienia co najmniej jednego wystąpienia. Nie ma do tego osobnej flagi.
@@ -196,17 +198,17 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
   - **Skompletowane**: Bakugany, których wszystkie warianty z anime posiadam / wszystkie.
 - Siatka 3 kolumny, grupowana po serii debiutu, z nagłówkiem grupy „Battle Brawlers — X of Y”.
 - Kafelek: ikonka, nazwa, numer `#N` (kolejność debiutu: seria → odcinek → kolejność dodania; numeracja osobna dla każdego typu, liczona przed filtrowaniem), ikonki atrybutów wariantów z anime (nieposiadane wyszarzone), gwiazdka = skompletowany. Niezłapane: szarość + przezroczystość jak w odcinku.
-- Szczegóły Bakugana: warianty z atrybutami i statusami (do zdobycia / nie wydano / ciekawostka), posiadane egzemplarze, lista odcinków z wystąpieniami, zdjęcia, edycja nazwy i typu. Dex zastępuje osobny ekran katalogu.
+- Szczegóły Bakugana (kolejność: typ, status, warianty, wystąpienia, notatka): każdy wariant ma status (Aktywny / Dodatkowy), gwiazdkę i listę pozycji (egzemplarzy) z ikonką wykończenia, ceną i notatką edytowanymi od razu (zapis po wyjściu z pola) + przyciski „+ Standard” / „+ Translucent”; „›” przy pozycji otwiera panel egzemplarza (zdjęcie, usuwanie). Dex zastępuje osobny ekran katalogu.
 
 ### 5. Kolekcja
 - Siatka miniaturek posiadanych egzemplarzy (jeden kafelek = jeden egzemplarz), filtry: atrybut, typ, wykończenie, seria. Sortowanie: najnowsze, nazwa, cena.
 - Filtry: OR w obrębie grupy, AND między grupami. Seria = warianty, które wystąpiły w odcinkach tej serii; opcja „Spoza anime” = warianty bez wystąpień.
 - Podsumowanie (liczone dla przefiltrowanych): liczba egzemplarzy, unikalne warianty, suma `price`.
-- Przycisk „+” do dodania egzemplarza spoza odcinka (wyszukiwarka Bakugana → atrybut → wykończenie, cena, notatka).
+- Przycisk „+” do dodania pozycji (wyszukiwarka Bakugana, przy nowym wybór typu → atrybut → wykończenie z ikonkami, cena, notatka → „Dodaj”). Status wynika z wykończenia: Standard = Aktywny, Translucent = Dodatkowy. Ikonki wykończenia: Standard = pełna złota kulka, Translucent = turkusowa „szklana” kulka (`FinishIcon`); na kafelku w lewym górnym rogu.
 - Kafelek i zaznaczony tick w odcinku otwierają panel wariantu: lista egzemplarzy, edycja, dodanie kolejnego, usunięcie (dwuetapowe; przy ostatnim egzemplarzu ostrzeżenie).
 
 ### 6. Ulubione
-- Podzakładki: **Ulubione** (`is_favorite`) i **Ciekawostki** (ze wszystkich odcinków). Bez procentów.
+- Podzakładki: **Ulubione** (`is_favorite`) i **Dodatkowe**: sekcja „Translucent” (wszystkie egzemplarze Translucent) + warianty-ciekawostki z odcinków. Bez procentów.
 
 ## Zdjęcia
 - Supabase Storage, prywatny bucket, wyświetlanie przez signed URLs.

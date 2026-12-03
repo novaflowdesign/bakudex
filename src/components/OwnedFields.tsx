@@ -1,11 +1,10 @@
 import type { OwnedItemFields } from '../data/dataContext'
 import { parsePrice } from '../lib/price'
+import { FINISH_LABELS } from '../lib/labels'
+import { FinishIcon } from './FinishIcon'
 import type { OwnedDraft } from './ownedDraft'
 
-const FINISHES: { id: OwnedItemFields['finish']; label: string }[] = [
-  { id: 'standard', label: 'Standard' },
-  { id: 'translucent', label: 'Translucent' },
-]
+const FINISHES: OwnedItemFields['finish'][] = ['standard', 'translucent']
 
 export function OwnedFields({ draft, onChange }: { draft: OwnedDraft; onChange: (d: OwnedDraft) => void }) {
   const priceInvalid = parsePrice(draft.price) === undefined
@@ -16,17 +15,23 @@ export function OwnedFields({ draft, onChange }: { draft: OwnedDraft; onChange: 
         <div className="segmented segmented--2" role="radiogroup" aria-label="Wykończenie">
           {FINISHES.map((f) => (
             <button
-              key={f.id}
+              key={f}
               type="button"
               role="radio"
-              aria-checked={draft.finish === f.id}
-              className={`segmented__item${draft.finish === f.id ? ' segmented__item--on' : ''}`}
-              onClick={() => onChange({ ...draft, finish: f.id })}
+              aria-checked={draft.finish === f}
+              className={`segmented__item finish-option${draft.finish === f ? ' segmented__item--on' : ''}`}
+              onClick={() => onChange({ ...draft, finish: f })}
             >
-              {f.label}
+              <FinishIcon finish={f} size={20} />
+              {FINISH_LABELS[f]}
             </button>
           ))}
         </div>
+        <span className="muted small">
+          {draft.finish === 'standard'
+            ? 'Standard liczy się do Master setu (jak w anime).'
+            : 'Translucent nie występował w anime: trafia do Dodatkowych i liczy się tylko do Base setu.'}
+        </span>
       </div>
       <label className="field">
         Cena (zł)

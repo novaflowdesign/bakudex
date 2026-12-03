@@ -108,12 +108,26 @@ describe('Przypadki testowe z CLAUDE.md', () => {
     const mantris = w.bakugan('Mantris')
     w.appear(ep1, mantris, 'darkus')
 
-    w.own(mantris, 'darkus') // standard
-    w.own(mantris, 'darkus') // translucent
+    w.own(mantris, 'darkus', 'standard')
+    w.own(mantris, 'darkus', 'translucent')
 
     expect(ep(w.data, ep1).master).toEqual({ owned: 1, total: 1 })
     expect(series(w.data, s).set).toEqual({ owned: 1, total: 1 })
     expect(series(w.data, s).masterSet).toEqual({ owned: 1, total: 1 })
+  })
+
+  it('tylko Translucent: liczy się do Base setu, ale nie do Master setu (Translucent = Dodatkowe)', () => {
+    const w = world()
+    const s = w.series(52)
+    const ep1 = w.episode(s, 1)
+    const mantris = w.bakugan('Mantris')
+    w.appear(ep1, mantris, 'darkus')
+    w.own(mantris, 'darkus', 'translucent')
+
+    expect(series(w.data, s).set).toEqual({ owned: 1, total: 1 })
+    expect(ep(w.data, ep1).master).toEqual({ owned: 0, total: 1 })
+    expect(ep(w.data, ep1).status).toBe('in_progress')
+    expect(series(w.data, s).masterSet).toEqual({ owned: 0, total: 1 })
   })
 
   it('8. Battle Gear nie wpływa na liczniki typu bakugan', () => {

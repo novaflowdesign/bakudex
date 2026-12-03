@@ -7,6 +7,7 @@ import { usePhotoUpload } from '../images/usePhotoUpload'
 import { formatPrice } from '../lib/price'
 import { BottomSheet } from './BottomSheet'
 import { draftFrom, draftToFields } from './ownedDraft'
+import { FinishTag } from './FinishIcon'
 import { OwnedFields } from './OwnedFields'
 import { FileButton } from './PhotoSheet'
 import { VariantThumb } from './VariantThumb'
@@ -62,7 +63,7 @@ export function VariantSheet({ variantId, onClose }: { variantId: string; onClos
                     <VariantThumb name={bakugan.name} owned size={36} paths={[item.image_path]} />
                   )}
                   <span className="copy-row__main">
-                    <span>{item.finish === 'translucent' ? 'Translucent' : 'Standard'}</span>
+                    <FinishTag finish={item.finish} />
                     {item.notes && <span className="muted small">{item.notes}</span>}
                   </span>
                   <span className="copy-row__price">{item.price !== null ? formatPrice(item.price) : '—'}</span>

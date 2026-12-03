@@ -74,9 +74,9 @@ export function world() {
       return v
     },
 
-    own(bakugan: BakuganRow, attribute: Attribute): VariantRow {
+    own(bakugan: BakuganRow, attribute: Attribute, finish: 'standard' | 'translucent' = 'standard'): VariantRow {
       const v = api.variant(bakugan, attribute)
-      data.ownedItems.push({ variant_id: v.id })
+      data.ownedItems.push({ variant_id: v.id, finish })
       return v
     },
   }

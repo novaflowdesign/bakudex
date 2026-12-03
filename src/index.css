@@ -983,20 +983,21 @@ input[aria-invalid='true'] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.finish-badge {
+.finish-corner {
+  /* top-left: the attribute symbol sits bottom-right */
   position: absolute;
-  right: -6px;
-  bottom: -4px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
+  top: -6px;
+  left: -6px;
+  display: flex;
+  padding: 1px;
   border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.6);
-  background: rgb(255 255 255 / 0.25);
-  backdrop-filter: blur(4px);
-  font-size: 0.7rem;
-  font-weight: 800;
+  background: var(--bg);
+}
+.finish-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 .fab {
   position: fixed;
@@ -1577,4 +1578,92 @@ label.btn {
 }
 .notes-section {
   margin-top: 20px;
+}
+
+/* Finish (Standard / Translucent) */
+.finish-icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+.finish-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+/* Positions (owned copies) inside a variant card */
+.positions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.position {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+}
+.position__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.position__top .finish-tag {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.position__price {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.position__price input {
+  width: 84px;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 8px;
+  text-align: right;
+  font-size: 16px;
+}
+.position__note {
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 16px;
+}
+.position__more {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.positions__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.positions__add .muted {
+  flex-basis: 100%;
+}
+.positions__add .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.translucent-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }

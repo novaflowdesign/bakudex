@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Chip } from '../../components/Chip'
+import { FinishIcon } from '../../components/FinishIcon'
 import { VariantSheet } from '../../components/VariantSheet'
 import { AttributeIcon, AttributeTag, VariantThumb } from '../../components/VariantThumb'
 import {
@@ -12,16 +13,13 @@ import {
   type Finish,
 } from '../../collection/collection'
 import { useData } from '../../data/dataContext'
-import { ATTRIBUTES, TYPE_LABELS } from '../../lib/labels'
+import { ATTRIBUTES, TYPE_LABELS, FINISH_LABELS } from '../../lib/labels'
 import { formatPrice } from '../../lib/price'
 import type { Attribute, BakuganType } from '../../progress/types'
 import { AddOwnedSheet } from './AddOwnedSheet'
 
 const TYPES = Object.keys(TYPE_LABELS) as BakuganType[]
-const FINISHES: { id: Finish; label: string }[] = [
-  { id: 'standard', label: 'Standard' },
-  { id: 'translucent', label: 'Translucent' },
-]
+const FINISHES: Finish[] = ['standard', 'translucent']
 
 function toggled<T>(set: ReadonlySet<T>, value: T): Set<T> {
   const next = new Set(set)
@@ -85,11 +83,12 @@ export function CollectionPage() {
         ))}
         {FINISHES.map((f) => (
           <Chip
-            key={f.id}
-            on={filters.finishes.has(f.id)}
-            onClick={() => setFilters({ ...filters, finishes: toggled(filters.finishes, f.id) })}
+            key={f}
+            on={filters.finishes.has(f)}
+            onClick={() => setFilters({ ...filters, finishes: toggled(filters.finishes, f) })}
           >
-            {f.label}
+            <FinishIcon finish={f} size={16} />
+            {FINISH_LABELS[f]}
           </Chip>
         ))}
       </div>
@@ -138,11 +137,9 @@ export function CollectionPage() {
                     size={64}
                     paths={[item.image_path, variant.image_path, bakugan.image_path]}
                   />
-                  {item.finish === 'translucent' && (
-                    <span className="finish-badge" title="Translucent">
-                      T
-                    </span>
-                  )}
+                  <span className="finish-corner">
+                    <FinishIcon finish={item.finish} size={20} />
+                  </span>
                 </span>
                 <span className="owned-tile__name">{bakugan.name}</span>
                 <span className="small">

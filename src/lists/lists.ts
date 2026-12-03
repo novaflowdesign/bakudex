@@ -1,4 +1,4 @@
-import type { AppData, Bakugan, Series, Variant } from '../data/types'
+import type { AppData, Bakugan, OwnedItem, Series, Variant } from '../data/types'
 import { participation } from '../progress/computeProgress'
 
 export interface EpisodeRef {
@@ -89,4 +89,24 @@ export function formatEpisodeRefs(refs: readonly EpisodeRef[]): string {
     else groups.push({ short: r.seriesShort, numbers: [r.number] })
   }
   return groups.map((g) => `${g.short} ${g.numbers.join(', ')}`).join(' · ')
+}
+
+export interface TranslucentEntry {
+  item: OwnedItem
+  variant: Variant
+  bakugan: Bakugan
+}
+
+/** Translucent copies: always "Dodatkowe" (they never appeared in the anime). Newest first. */
+export function translucentItems(data: AppData): TranslucentEntry[] {
+  const variantById = new Map(data.variants.map((v) => [v.id, v]))
+  const bakuganById = new Map(data.bakugans.map((b) => [b.id, b]))
+  const result: TranslucentEntry[] = []
+  for (const item of data.ownedItems) {
+    if (item.finish !== 'translucent') continue
+    const variant = variantById.get(item.variant_id)
+    const bakugan = variant && bakuganById.get(variant.bakugan_id)
+    if (variant && bakugan) result.push({ item, variant, bakugan })
+  }
+  return result.sort((a, b) => b.item.created_at.localeCompare(a.item.created_at))
 }

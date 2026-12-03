@@ -28,6 +28,12 @@ export function participation(bakugan: BakuganRow, variant: VariantRow): Partici
   return 'counted'
 }
 
+/**
+ * Translucent copies are "Dodatkowe": they never appeared in the anime, so they
+ * count for the base set (owning the Bakugan) but not for any master set.
+ */
+export const isStandard = (o: { finish: string }) => o.finish === 'standard'
+
 /** Whole percent, rounded down (99.6% must not show as 100%). `null` when there is nothing to count. */
 export function percent(counter: Counter): number | null {
   if (counter.total === 0) return null
@@ -49,6 +55,7 @@ interface Index {
   episodeById: Map<string, EpisodeRow>
   /** episode id → unique variants appearing in it (all types, all statuses) */
   variantsByEpisode: Map<string, ResolvedVariant[]>
+  /** Variants owned as Standard: only these count for master sets (Translucent never appeared in the anime). */
   ownedVariantIds: Set<string>
   /** Bakugans owned in any attribute (any variant, also outside the anime) */
   ownedBakuganIds: Set<string>
@@ -74,9 +81,10 @@ function buildIndex(data: ProgressData): Index {
     variantsByEpisode.set(a.episode_id, list)
   }
 
-  const ownedVariantIds = new Set(data.ownedItems.map((o) => o.variant_id))
+  const ownedVariantIds = new Set(data.ownedItems.filter(isStandard).map((o) => o.variant_id))
+  // Base set: any copy of the Bakugan, any attribute, any finish.
   const ownedBakuganIds = new Set<string>()
-  for (const id of ownedVariantIds) {
+  for (const id of new Set(data.ownedItems.map((o) => o.variant_id))) {
     const v = variantById.get(id)
     if (v) ownedBakuganIds.add(v.bakugan_id)
   }

@@ -35,14 +35,25 @@ export const TYPE_SECTION_LABELS: Record<BakuganType, string> = {
 
 export const episodeLabel = (number: number, title: string | null) => title || `Odcinek ${number}`
 
+// Only two statuses in the UI: "Aktywny" (counts) and "Dodatkowy" (does not).
+// `not_released` still exists in the DB enum and in the progress logic, but is
+// no longer offered; such rows are shown as "Dodatkowy".
 export const BAKUGAN_STATUS_LABELS = {
   active: 'Aktywny',
-  not_released: 'Nie wydano',
   curiosity: 'Dodatkowy',
 } as const
 
 export const VARIANT_STATUS_LABELS = {
-  to_collect: 'Do zdobycia',
-  not_released: 'Nie wydano',
+  to_collect: 'Aktywny',
   curiosity: 'Dodatkowy',
+} as const
+
+export const shownBakuganStatus = (s: string): keyof typeof BAKUGAN_STATUS_LABELS =>
+  s === 'active' ? 'active' : 'curiosity'
+export const shownVariantStatus = (s: string): keyof typeof VARIANT_STATUS_LABELS =>
+  s === 'to_collect' ? 'to_collect' : 'curiosity'
+
+export const FINISH_LABELS = {
+  standard: 'Standard',
+  translucent: 'Translucent',
 } as const

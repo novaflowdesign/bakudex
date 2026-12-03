@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { CountLabel, ProgressBar } from '../../components/progress'
 import { AttributeTag, VariantThumb } from '../../components/VariantThumb'
+import { FinishIcon } from '../../components/FinishIcon'
 import { TypeCounter } from '../../components/TypeCounter'
 import { VariantSheet } from '../../components/VariantSheet'
 import { useData } from '../../data/dataContext'
@@ -198,6 +199,12 @@ function AppearanceRow({
           <span className="appearance__name">{item.bakugan.name}</span>
           <span className="small">
             <AttributeTag attribute={item.variant.attribute} />
+            {item.translucentOnly && (
+              <span className="muted translucent-hint">
+                {' '}
+                · masz <FinishIcon finish="translucent" size={12} /> Translucent
+              </span>
+            )}
             {item.appearance.note && <span className="muted"> · {item.appearance.note}</span>}
           </span>
         </span>

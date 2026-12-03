@@ -1,6 +1,6 @@
 import type { AppData, Bakugan, Series, Variant } from '../data/types'
 import { ATTRIBUTES } from '../lib/labels'
-import { participation } from '../progress/computeProgress'
+import { isStandard, participation } from '../progress/computeProgress'
 import type { Attribute, BakuganType, Counter } from '../progress/types'
 
 /**
@@ -87,7 +87,9 @@ export function dexEntries(data: AppData, type: BakuganType): (DexEntry & { debu
     list.push(v)
     variantsByBakugan.set(v.bakugan_id, list)
   }
-  const ownedVariantIds = new Set(data.ownedItems.map((o) => o.variant_id))
+  // Caught: any copy (also Translucent). Complete / dots: Standard copies, as in master sets.
+  const anyOwnedVariantIds = new Set(data.ownedItems.map((o) => o.variant_id))
+  const ownedVariantIds = new Set(data.ownedItems.filter(isStandard).map((o) => o.variant_id))
 
   // Per variant: earliest appearance and the series it appeared in.
   const debutByVariant = new Map<string, DebutKey>()
@@ -140,7 +142,7 @@ export function dexEntries(data: AppData, type: BakuganType): (DexEntry & { debu
         kind,
         number: null as number | null,
         debutSeriesId: debut ? (seriesIdByOrder.get(debut[0]) ?? null) : null,
-        caught: variants.some((v) => ownedVariantIds.has(v.id)),
+        caught: variants.some((v) => anyOwnedVariantIds.has(v.id)),
         complete: kind === 'counted' && counted.every((v) => ownedVariantIds.has(v.id)),
         dots: sorted.map((v) => ({ attribute: v.attribute, owned: ownedVariantIds.has(v.id) })),
         imagePaths: [bakugan.image_path, withPhoto?.image_path ?? null],
