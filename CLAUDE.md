@@ -166,8 +166,8 @@ Dex liczy `computeDex(data, filters)` w `src/dex/` (z testami). Rozstrzygnięte:
 Inspiracja: aplikacja Dex do Pokémonów (lista setów z paskami, nagłówek setu z donutem, Pokédex z ikonkami).
 Wymaganie stałe: dodanie egzemplarza natychmiast aktualizuje wszystkie liczniki.
 
-### Dolny pasek (4 zakładki)
-Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym górnym rogu: ikonki atrybutów; włączanie liczników Battle Gear / Trapów (zapisywane w `localStorage` urządzenia; pokazują set i zaliczone odcinki danego typu na ekranach Serie / Seria / Odcinek); eksport kopii (plik JSON ze wszystkimi tabelami, bez samych zdjęć); wylogowanie.
+### Dolny pasek (4 zakładki + przycisk dodawania)
+Serie · Dex · [kulka] · Kolekcja · Ulubione, każda zakładka z ikonką (SVG w `TabIcons.tsx`). Na środku wystający okrągły przycisk z zamkniętą kulką Bakugana (ogólna, czerwona, z „+”; nie Dragonoid, bo to chroniony projekt; użytkownik może dać własny obrazek do prywatnego Storage) otwiera formularz dodawania pozycji z każdego ekranu (zastąpił pływający „+” w Kolekcji). Ustawienia pod ikoną zębatki w prawym górnym rogu: ikonki atrybutów; włączanie liczników Battle Gear / Trapów (zapisywane w `localStorage` urządzenia; pokazują set i zaliczone odcinki danego typu na ekranach Serie / Seria / Odcinek); eksport kopii (plik JSON ze wszystkimi tabelami, bez samych zdjęć); wylogowanie.
 
 ### 1. Serie (ekran startowy)
 - Lista kafelków: obrazek serii, nazwa, „X of Y” + pasek postępu **setu** (unikalne Bakugany).

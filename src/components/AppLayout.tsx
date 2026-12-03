@@ -1,13 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { DataProvider } from '../data/DataProvider'
 import { ImagesProvider } from '../images/ImagesProvider'
+import { AddOwnedSheet } from '../pages/collection/AddOwnedSheet'
+import { AddBallIcon, CollectionIcon, DexIcon, SeriesIcon, StarIcon } from './TabIcons'
 
-const tabs = [
-  { to: '/', label: 'Serie' },
-  { to: '/dex', label: 'Dex' },
-  { to: '/collection', label: 'Kolekcja' },
-  { to: '/favorites', label: 'Ulubione' },
+const tabs: { to: string; label: string; icon: ReactNode }[] = [
+  { to: '/', label: 'Serie', icon: <SeriesIcon /> },
+  { to: '/dex', label: 'Dex', icon: <DexIcon /> },
+  { to: '/collection', label: 'Kolekcja', icon: <CollectionIcon /> },
+  { to: '/favorites', label: 'Ulubione', icon: <StarIcon /> },
 ]
 
 function isTabActive(to: string, pathname: string) {
@@ -18,6 +20,7 @@ function isTabActive(to: string, pathname: string) {
 
 export function AppLayout() {
   const { pathname } = useLocation()
+  const [adding, setAdding] = useState(false)
 
   // Router does not reset scroll; start each screen at the top.
   useEffect(() => window.scrollTo(0, 0), [pathname])
@@ -38,18 +41,30 @@ export function AppLayout() {
             <Outlet />
           </main>
           <nav className="tabbar">
-            {tabs.map((t) => (
-              <NavLink
-                key={t.to}
-                to={t.to}
-                className={`tabbar__item${isTabActive(t.to, pathname) ? ' tabbar__item--active' : ''}`}
-              >
-                {t.label}
-              </NavLink>
+            {tabs.slice(0, 2).map((t) => (
+              <Tab key={t.to} {...t} active={isTabActive(t.to, pathname)} />
+            ))}
+            <div className="tabbar__center">
+              <button className="add-ball" onClick={() => setAdding(true)} aria-label="Dodaj Bakugana do kolekcji">
+                <AddBallIcon />
+              </button>
+            </div>
+            {tabs.slice(2).map((t) => (
+              <Tab key={t.to} {...t} active={isTabActive(t.to, pathname)} />
             ))}
           </nav>
+          {adding && <AddOwnedSheet onClose={() => setAdding(false)} />}
         </div>
       </ImagesProvider>
     </DataProvider>
+  )
+}
+
+function Tab({ to, label, icon, active }: { to: string; label: string; icon: ReactNode; active: boolean }) {
+  return (
+    <NavLink to={to} className={`tabbar__item${active ? ' tabbar__item--active' : ''}`}>
+      {icon}
+      <span>{label}</span>
+    </NavLink>
   )
 }

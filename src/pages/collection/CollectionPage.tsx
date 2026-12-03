@@ -16,7 +16,6 @@ import { useData } from '../../data/dataContext'
 import { ATTRIBUTES, TYPE_LABELS, FINISH_LABELS } from '../../lib/labels'
 import { formatPrice } from '../../lib/price'
 import type { Attribute, BakuganType } from '../../progress/types'
-import { AddOwnedSheet } from './AddOwnedSheet'
 
 const TYPES = Object.keys(TYPE_LABELS) as BakuganType[]
 const FINISHES: Finish[] = ['standard', 'translucent']
@@ -33,7 +32,6 @@ export function CollectionPage() {
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
   const [sort, setSort] = useState<CollectionSort>('newest')
   const [openItem, setOpenItem] = useState<string | null>(null)
-  const [adding, setAdding] = useState(false)
 
   const entries = useMemo(() => collectionEntries(data), [data])
   const visible = useMemo(() => filterCollection(data, entries, filters, sort), [data, entries, filters, sort])
@@ -121,7 +119,7 @@ export function CollectionPage() {
       {visible.length === 0 ? (
         <p className="muted empty">
           {entries.length === 0
-            ? 'Kolekcja jest pusta. Dodaj egzemplarz przyciskiem + albo tickiem na ekranie odcinka.'
+            ? 'Kolekcja jest pusta. Dodaj Bakugana przyciskiem z kulką na dolnym pasku albo tickiem na ekranie odcinka.'
             : 'Brak egzemplarzy dla wybranych filtrów.'}
         </p>
       ) : (
@@ -152,12 +150,7 @@ export function CollectionPage() {
         </ul>
       )}
 
-      <button className="fab" onClick={() => setAdding(true)} aria-label="Dodaj egzemplarz">
-        +
-      </button>
-
       {openItem && <PositionSheet key={openItem} itemId={openItem} onClose={() => setOpenItem(null)} />}
-      {adding && <AddOwnedSheet onClose={() => setAdding(false)} />}
     </section>
   )
 }
