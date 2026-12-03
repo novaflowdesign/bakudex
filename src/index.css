@@ -176,7 +176,7 @@ input {
 .add-ball {
   /* raised above the bar, centred in its slot */
   position: absolute;
-  top: -28px;
+  top: -18px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
