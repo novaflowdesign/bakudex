@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAttributeIconUrl, useFirstImageUrl } from '../images/imagesContext'
+import { useDesktop } from '../lib/useDesktop'
 import { attributeInfo } from '../lib/labels'
 import type { Attribute } from '../progress/types'
 
@@ -15,7 +16,7 @@ export function VariantThumb({
   name,
   attribute,
   owned,
-  size = 44,
+  size: baseSize = 44,
   paths = [],
 }: {
   name: string
@@ -24,6 +25,9 @@ export function VariantThumb({
   size?: number
   paths?: readonly Path[]
 }) {
+  // Desktop: list and grid icons are drawn 1.5× bigger (small inline ones stay).
+  const desktop = useDesktop()
+  const size = desktop && baseSize >= 40 ? Math.round(baseSize * 1.5) : baseSize
   const url = useFirstImageUrl(paths)
   const iconUrl = useAttributeIconUrl(attribute)
   const [broken, setBroken] = useState<string | null>(null)
@@ -31,7 +35,7 @@ export function VariantThumb({
   const photo = url && url !== broken ? url : null
   const badge = info && size >= 32 && (photo || iconUrl)
   // Corner badge: a fixed circle, the symbol centred inside it.
-  const badgeSize = Math.round(Math.min(26, Math.max(16, size * 0.3)))
+  const badgeSize = Math.round(Math.min(30, Math.max(16, size * 0.3)))
 
   return (
     <span
@@ -76,7 +80,13 @@ export function AttributeIcon({
   const dot = Math.round(size * 0.55)
   return (
     <span className="attr-icon attr-icon--dot" style={{ width: size, height: size }}>
-      <span style={{ width: dot, height: dot, background: attributeInfo(attribute).color }} />
+      <span
+        style={{
+          width: dot,
+          height: dot,
+          background: attributeInfo(attribute).color,
+        }}
+      />
     </span>
   )
 }

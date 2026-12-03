@@ -169,6 +169,13 @@ Wymaganie stałe: dodanie egzemplarza natychmiast aktualizuje wszystkie liczniki
 ### Dolny pasek (4 zakładki + przycisk dodawania)
 Serie · Dex · [kulka] · Kolekcja · Ulubione, każda zakładka z ikonką (SVG w `TabIcons.tsx`). Na środku wystający okrągły przycisk z zamkniętą kulką w stylu zamkniętego Helix Dragonoida użytkownika (czerwona kula, grzbiet, żółte skrzydła V, srebrny element; uproszczona ikonka SVG, nie kopia zabawki) z małym „+” otwiera formularz dodawania pozycji z każdego ekranu (zastąpił pływający „+” w Kolekcji). Ustawienia pod ikoną zębatki w prawym górnym rogu: ikonki atrybutów; włączanie liczników Battle Gear / Trapów (zapisywane w `localStorage` urządzenia; pokazują set i zaliczone odcinki danego typu na ekranach Serie / Seria / Odcinek); eksport kopii (plik JSON ze wszystkimi tabelami, bez samych zdjęć); wylogowanie.
 
+### Widok desktop (przeglądarka, szerokość ≥ 900 px)
+Ten sam kod i te same ekrany, inny układ (`@media (min-width: 900px)` w `index.css` + `useDesktop()` w `src/lib/useDesktop.ts`, ten sam próg):
+- zamiast górnego paska i dolnego menu stałe boczne menu (`.sidebar` w `AppLayout`): nazwa, przycisk „Dodaj do kolekcji” z kulką, zakładki, Ustawienia na dole;
+- treść wyśrodkowana (max ok. 1180 px, od 1400 px szerzej), większa czcionka; miniaturki ≥ 40 px rysowane 1,5× większe (`VariantThumb`);
+- Serie: kafelki w 2 kolumnach (od 1400 px w 3); Seria i Odcinek: podsumowanie w lewej kolumnie (przyklejone), lista po prawej (`.split`); wystąpienia i Ulubione w 2 kolumnach; Dex i Kolekcja: szersza siatka (auto-fill); szczegóły Bakugana: warianty w 2 kolumnach;
+- panele (`BottomSheet`) jako okno na środku ekranu; efekty hover.
+
 ### 1. Serie (ekran startowy)
 - Lista kafelków: obrazek serii, nazwa, „X of Y” + pasek postępu **setu** (unikalne Bakugany).
 - Seria ukończona (set 100%): licznik i pasek wyróżnione kolorem + odznaka (gwiazdka).

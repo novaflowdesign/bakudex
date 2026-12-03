@@ -85,97 +85,99 @@ export function EpisodePage() {
         )}
       </div>
 
-      <div className={`hero hero--compact${progress.status === 'completed' ? ' hero--complete' : ''}`}>
-        <div className="hero__main">
-          <div className="stat__row">
-            <span>Master set odcinka</span>
-            {progress.status === 'unfilled' ? (
-              <span className="muted small">nieuzupełniony</span>
-            ) : (
-              <CountLabel counter={progress.master} />
-            )}
+      <div className="split">
+        <div className="split__side">
+          <div className={`hero hero--compact${progress.status === 'completed' ? ' hero--complete' : ''}`}>
+            <div className="hero__main">
+              <div className="stat__row">
+                <span>Master set odcinka</span>
+                {progress.status === 'unfilled' ? (
+                  <span className="muted small">nieuzupełniony</span>
+                ) : (
+                  <CountLabel counter={progress.master} />
+                )}
+              </div>
+              <ProgressBar counter={progress.master} complete={progress.status === 'completed'} />
+              {view.extra.map((x) => (
+                <TypeCounter
+                  key={x.type}
+                  type={x.type}
+                  counter={x.progress.master}
+                  complete={x.progress.status === 'completed'}
+                />
+              ))}
+            </div>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={episode.watched}
+                onChange={(e) => setEpisodeWatched(episode.id, e.target.checked)}
+              />
+              <span className="switch__track" aria-hidden />
+              <span>Obejrzany</span>
+            </label>
           </div>
-          <ProgressBar counter={progress.master} complete={progress.status === 'completed'} />
-          {view.extra.map((x) => (
-            <TypeCounter
-              key={x.type}
-              type={x.type}
-              counter={x.progress.master}
-              complete={x.progress.status === 'completed'}
-            />
-          ))}
+
+          <AddAppearance episodeId={episode.id} />
+          <button className="btn btn--block btn--outline" onClick={() => setImportOpen(true)}>
+            Wklej opis walk
+          </button>
         </div>
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={episode.watched}
-            onChange={(e) => setEpisodeWatched(episode.id, e.target.checked)}
-          />
-          <span className="switch__track" aria-hidden />
-          <span>Obejrzany</span>
-        </label>
+
+        <div className="split__main">
+          {view.countedByType.length === 0 && <p className="muted empty">Brak Bakuganów do zebrania w tym odcinku.</p>}
+
+          {view.countedByType.map((group) => (
+            <div key={group.type}>
+              {(view.countedByType.length > 1 || group.type !== 'bakugan') && (
+                <h2 className="section-title">{TYPE_SECTION_LABELS[group.type]}</h2>
+              )}
+              <ul className="appearance-list">
+                {group.items.map((item) => (
+                  <AppearanceRow
+                    key={item.appearance.id}
+                    item={item}
+                    onOpen={() => setOpenItem(item)}
+                    onQuickOwn={() => quickOwn(item)}
+                    onOpenOwned={() =>
+                      // The tick means "owned as Standard": open that position.
+                      setOpenPosition(
+                        data.ownedItems.find((o) => o.variant_id === item.variant.id && o.finish === 'standard')?.id ??
+                          null,
+                      )
+                    }
+                  />
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          {view.curiosities.length > 0 && (
+            <>
+              <h2 className="section-title">Dodatkowe</h2>
+              <ul className="appearance-list">
+                {view.curiosities.map((item) => (
+                  <AppearanceRow key={item.appearance.id} item={item} onOpen={() => setOpenItem(item)} />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {view.excluded.length > 0 && (
+            <>
+              <h2 className="section-title">Niewydane</h2>
+              <ul className="appearance-list">
+                {view.excluded.map((item) => (
+                  <AppearanceRow key={item.appearance.id} item={item} onOpen={() => setOpenItem(item)} />
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       </div>
 
-      <AddAppearance episodeId={episode.id} />
-      <button className="btn btn--block btn--outline" onClick={() => setImportOpen(true)}>
-        Wklej opis walk
-      </button>
-
-      {view.countedByType.length === 0 && (
-        <p className="muted empty">Brak Bakuganów do zebrania w tym odcinku.</p>
-      )}
-
-      {view.countedByType.map((group) => (
-        <div key={group.type}>
-          {(view.countedByType.length > 1 || group.type !== 'bakugan') && (
-            <h2 className="section-title">{TYPE_SECTION_LABELS[group.type]}</h2>
-          )}
-          <ul className="appearance-list">
-            {group.items.map((item) => (
-              <AppearanceRow
-                key={item.appearance.id}
-                item={item}
-                onOpen={() => setOpenItem(item)}
-                onQuickOwn={() => quickOwn(item)}
-                onOpenOwned={() =>
-                  // The tick means "owned as Standard": open that position.
-                  setOpenPosition(
-                    data.ownedItems.find((o) => o.variant_id === item.variant.id && o.finish === 'standard')?.id ??
-                      null,
-                  )
-                }
-              />
-            ))}
-          </ul>
-        </div>
-      ))}
-
-      {view.curiosities.length > 0 && (
-        <>
-          <h2 className="section-title">Dodatkowe</h2>
-          <ul className="appearance-list">
-            {view.curiosities.map((item) => (
-              <AppearanceRow key={item.appearance.id} item={item} onOpen={() => setOpenItem(item)} />
-            ))}
-          </ul>
-        </>
-      )}
-
-      {view.excluded.length > 0 && (
-        <>
-          <h2 className="section-title">Niewydane</h2>
-          <ul className="appearance-list">
-            {view.excluded.map((item) => (
-              <AppearanceRow key={item.appearance.id} item={item} onOpen={() => setOpenItem(item)} />
-            ))}
-          </ul>
-        </>
-      )}
-
       {openItem && <AppearanceSheet item={openItem} onClose={() => setOpenItem(null)} />}
-      {openPosition && (
-        <PositionSheet key={openPosition} itemId={openPosition} onClose={() => setOpenPosition(null)} />
-      )}
+      {openPosition && <PositionSheet key={openPosition} itemId={openPosition} onClose={() => setOpenPosition(null)} />}
       {importOpen && <ImportSheet episodeId={episode.id} onClose={() => setImportOpen(false)} />}
     </section>
   )

@@ -31,6 +31,28 @@ export function AppLayout() {
     <DataProvider>
       <ImagesProvider>
         <div className="layout">
+          {/* Desktop (≥ 900px): side menu instead of the top bar and the bottom tab bar. */}
+          <aside className="sidebar">
+            <div className="sidebar__brand">Bakudex</div>
+            <button className="sidebar__add" onClick={() => setAdding(true)}>
+              <AddBallIcon size={40} />
+              <span>Dodaj do kolekcji</span>
+            </button>
+            <nav className="sidebar__nav">
+              {tabs.map((t) => (
+                <SideItem key={t.to} {...t} active={isTabActive(t.to, pathname)} />
+              ))}
+            </nav>
+            <Link
+              to="/settings"
+              className={`sidebar__item sidebar__settings${pathname.startsWith('/settings') ? ' sidebar__item--active' : ''}`}
+            >
+              <span className="sidebar__gear" aria-hidden>
+                ⚙︎
+              </span>
+              <span>Ustawienia</span>
+            </Link>
+          </aside>
           <header className="topbar">
             <span className="topbar__title">Bakudex</span>
             <Link to="/settings" className="icon-btn" aria-label="Ustawienia">
@@ -63,6 +85,15 @@ export function AppLayout() {
 function Tab({ to, label, icon, active }: { to: string; label: string; icon: ReactNode; active: boolean }) {
   return (
     <NavLink to={to} className={`tabbar__item${active ? ' tabbar__item--active' : ''}`}>
+      {icon}
+      <span>{label}</span>
+    </NavLink>
+  )
+}
+
+function SideItem({ to, label, icon, active }: { to: string; label: string; icon: ReactNode; active: boolean }) {
+  return (
+    <NavLink to={to} className={`sidebar__item${active ? ' sidebar__item--active' : ''}`}>
       {icon}
       <span>{label}</span>
     </NavLink>
