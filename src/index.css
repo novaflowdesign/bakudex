@@ -1215,21 +1215,6 @@ label.btn {
   max-height: 60dvh;
   object-fit: contain;
 }
-.item-photo {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 12px;
-}
-.item-photo__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.item-photo__actions > .muted {
-  flex-basis: 100%;
-}
 .series-head {
   display: flex;
   align-items: center;

@@ -187,7 +187,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 - Lista wystąpień liczonych do procentu (miniaturka, nazwa, atrybut):
   - **posiadane**: pełne kolory + zaznaczony tick;
   - **brakujące**: miniaturka w odcieniach szarości (`filter: grayscale(1)`), półprzezroczysta (`opacity` ok. 0.4) + pusty tick;
-  - kliknięcie pustego ticka = szybkie dodanie egzemplarza tego wariantu (wykończenie, cena do uzupełnienia później); kliknięcie zaznaczonego otwiera szczegóły egzemplarza (bez przypadkowego usuwania).
+  - kliknięcie pustego ticka = szybkie dodanie pozycji Standard tego wariantu (cena do uzupełnienia później); kliknięcie zaznaczonego otwiera edycję tej pozycji (bez przypadkowego usuwania).
 - Poniżej sekcja **Ciekawostki**: zdjęcie, nazwa, atrybut, notatka.
 - Przełącznik „obejrzany”.
 
@@ -205,7 +205,7 @@ Serie · Dex · Kolekcja · Ulubione. Ustawienia pod ikoną zębatki w prawym g�
 - Filtry: OR w obrębie grupy, AND między grupami. Seria = warianty, które wystąpiły w odcinkach tej serii; opcja „Spoza anime” = warianty bez wystąpień.
 - Podsumowanie (liczone dla przefiltrowanych): liczba egzemplarzy, unikalne warianty, suma `price`.
 - Przycisk „+” do dodania pozycji (wyszukiwarka Bakugana, przy nowym wybór typu → atrybut → wykończenie z ikonkami, cena, notatka → „Dodaj”). Status wynika z wykończenia: Standard = Aktywny, Translucent = Dodatkowy. Ikonki wykończenia: Standard = pełna złota kulka, Translucent = turkusowa „szklana” kulka (`FinishIcon`); na kafelku w lewym górnym rogu.
-- Kafelek i zaznaczony tick w odcinku otwierają panel wariantu: lista egzemplarzy, edycja, dodanie kolejnego, usunięcie (dwuetapowe; przy ostatnim egzemplarzu ostrzeżenie).
+- Kafelek w Kolekcji, zaznaczony tick w odcinku (pozycja Standard) i „›” przy pozycji w szczegółach Bakugana otwierają od razu **edycję tej jednej pozycji** (`PositionSheet`): status (Standard: Aktywny / Dodatkowy wariantu; Translucent: zawsze Dodatkowy), wykończenie, cena, notatka, usunięcie (dwuetapowe; przy ostatniej pozycji Standard ostrzeżenie), link do szczegółów Bakugana. Bez listy innych pozycji i bez osobnego zdjęcia pozycji.
 
 ### 6. Ulubione
 - Podzakładki: **Ulubione** (`is_favorite`) i **Dodatkowe**: sekcja „Translucent” (wszystkie egzemplarze Translucent) + warianty-ciekawostki z odcinków. Bez procentów.

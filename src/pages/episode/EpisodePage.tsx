@@ -4,7 +4,7 @@ import { CountLabel, ProgressBar } from '../../components/progress'
 import { AttributeTag, VariantThumb } from '../../components/VariantThumb'
 import { FinishIcon } from '../../components/FinishIcon'
 import { TypeCounter } from '../../components/TypeCounter'
-import { VariantSheet } from '../../components/VariantSheet'
+import { PositionSheet } from '../../components/PositionSheet'
 import { useData } from '../../data/dataContext'
 import { attributeInfo, episodeLabel, TYPE_SECTION_LABELS } from '../../lib/labels'
 import { computeProgress } from '../../progress/computeProgress'
@@ -22,7 +22,7 @@ export function EpisodePage() {
   const { data, setEpisodeWatched, addOwnedItem, notify } = useData()
   const [openItem, setOpenItem] = useState<AppearanceView | null>(null)
   const [importOpen, setImportOpen] = useState(false)
-  const [ownedVariant, setOwnedVariant] = useState<string | null>(null)
+  const [openPosition, setOpenPosition] = useState<string | null>(null)
   const settings = useSettings()
 
   const series = data.series.find((s) => s.id === seriesId)
@@ -137,7 +137,13 @@ export function EpisodePage() {
                 item={item}
                 onOpen={() => setOpenItem(item)}
                 onQuickOwn={() => quickOwn(item)}
-                onOpenOwned={() => setOwnedVariant(item.variant.id)}
+                onOpenOwned={() =>
+                  // The tick means "owned as Standard": open that position.
+                  setOpenPosition(
+                    data.ownedItems.find((o) => o.variant_id === item.variant.id && o.finish === 'standard')?.id ??
+                      null,
+                  )
+                }
               />
             ))}
           </ul>
@@ -167,7 +173,9 @@ export function EpisodePage() {
       )}
 
       {openItem && <AppearanceSheet item={openItem} onClose={() => setOpenItem(null)} />}
-      {ownedVariant && <VariantSheet variantId={ownedVariant} onClose={() => setOwnedVariant(null)} />}
+      {openPosition && (
+        <PositionSheet key={openPosition} itemId={openPosition} onClose={() => setOpenPosition(null)} />
+      )}
       {importOpen && <ImportSheet episodeId={episode.id} onClose={() => setImportOpen(false)} />}
     </section>
   )
@@ -211,7 +219,7 @@ function AppearanceRow({
       </button>
       {onQuickOwn &&
         (item.owned ? (
-          <button className="tick tick--on" onClick={onOpenOwned} aria-label="Posiadany: szczegóły egzemplarzy">
+          <button className="tick tick--on" onClick={onOpenOwned} aria-label="Posiadany: edytuj pozycję">
             ✓
           </button>
         ) : (

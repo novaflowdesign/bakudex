@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { PhotoSheet } from '../../components/PhotoSheet'
 import { Segmented, StarButton } from '../../components/Segmented'
-import { VariantSheet } from '../../components/VariantSheet'
+import { PositionSheet } from '../../components/PositionSheet'
 import { AttributeIcon, AttributeLabel, VariantThumb } from '../../components/VariantThumb'
 import { useData } from '../../data/dataContext'
 import type { Bakugan, OwnedItem, Variant } from '../../data/types'
@@ -26,7 +26,7 @@ export function BakuganPage() {
   const { bakuganId } = useParams()
   const navigate = useNavigate()
   const { data, updateBakugan, deleteBakugan, notify } = useData()
-  const [openVariant, setOpenVariant] = useState<string | null>(null)
+  const [openItem, setOpenItem] = useState<string | null>(null)
   const [addingVariant, setAddingVariant] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [photoOpen, setPhotoOpen] = useState(false)
@@ -133,7 +133,7 @@ export function BakuganPage() {
             variant={v}
             bakugan={bakugan}
             items={view.itemsByVariant.get(v.id) ?? []}
-            onOpenOwned={() => setOpenVariant(v.id)}
+            onOpenItem={setOpenItem}
           />
         ))}
       </ul>
@@ -210,7 +210,7 @@ export function BakuganPage() {
         )}
       </div>
 
-      {openVariant && <VariantSheet variantId={openVariant} onClose={() => setOpenVariant(null)} />}
+      {openItem && <PositionSheet key={openItem} itemId={openItem} onClose={() => setOpenItem(null)} />}
       {photoOpen && (
         <PhotoSheet
           title={`${bakugan.name}: zdjęcie`}
@@ -229,12 +229,12 @@ function VariantRow({
   variant,
   bakugan,
   items,
-  onOpenOwned,
+  onOpenItem,
 }: {
   variant: Variant
   bakugan: Bakugan
   items: OwnedItem[]
-  onOpenOwned: () => void
+  onOpenItem: (itemId: string) => void
 }) {
   const { updateVariant, addOwnedItem } = useData()
   const [photoOpen, setPhotoOpen] = useState(false)
@@ -270,7 +270,7 @@ function VariantRow({
       {items.length > 0 && (
         <ul className="positions">
           {items.map((item) => (
-            <PositionRow key={item.id} item={item} onMore={onOpenOwned} />
+            <PositionRow key={item.id} item={item} onMore={() => onOpenItem(item.id)} />
           ))}
         </ul>
       )}
@@ -455,7 +455,7 @@ function PositionRow({ item, onMore }: { item: OwnedItem; onMore: () => void }) 
           />
           <span className="muted small">zł</span>
         </label>
-        <button className="position__more" onClick={onMore} aria-label="Szczegóły egzemplarza (zdjęcie, usuwanie)">
+        <button className="position__more" onClick={onMore} aria-label="Edytuj pozycję (status, wykończenie, usuwanie)">
           ›
         </button>
       </div>

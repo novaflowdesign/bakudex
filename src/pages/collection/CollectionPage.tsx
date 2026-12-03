@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Chip } from '../../components/Chip'
 import { FinishIcon } from '../../components/FinishIcon'
-import { VariantSheet } from '../../components/VariantSheet'
+import { PositionSheet } from '../../components/PositionSheet'
 import { AttributeIcon, AttributeTag, VariantThumb } from '../../components/VariantThumb'
 import {
   collectionEntries,
@@ -32,7 +32,7 @@ export function CollectionPage() {
   const { data } = useData()
   const [filters, setFilters] = useState<CollectionFilters>(NO_FILTERS)
   const [sort, setSort] = useState<CollectionSort>('newest')
-  const [openVariant, setOpenVariant] = useState<string | null>(null)
+  const [openItem, setOpenItem] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
 
   const entries = useMemo(() => collectionEntries(data), [data])
@@ -128,7 +128,7 @@ export function CollectionPage() {
         <ul className="owned-grid">
           {visible.map(({ item, variant, bakugan }) => (
             <li key={item.id}>
-              <button className="owned-tile" onClick={() => setOpenVariant(variant.id)}>
+              <button className="owned-tile" onClick={() => setOpenItem(item.id)}>
                 <span className="owned-tile__thumb">
                   <VariantThumb
                     name={bakugan.name}
@@ -156,7 +156,7 @@ export function CollectionPage() {
         +
       </button>
 
-      {openVariant && <VariantSheet variantId={openVariant} onClose={() => setOpenVariant(null)} />}
+      {openItem && <PositionSheet key={openItem} itemId={openItem} onClose={() => setOpenItem(null)} />}
       {adding && <AddOwnedSheet onClose={() => setAdding(false)} />}
     </section>
   )
