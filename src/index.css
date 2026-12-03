@@ -1521,10 +1521,6 @@ label.btn {
 .attr-label__icon .attr-icon {
   display: block;
 }
-.photo-preview--white {
-  background: #fff;
-}
-
 /* Close / cancel button: fixed round target, drawn icon centred */
 .close-btn {
   flex: none;
@@ -1651,8 +1647,4 @@ label.btn {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-}
-.switch--disabled {
-  opacity: 0.45;
-  cursor: default;
 }
