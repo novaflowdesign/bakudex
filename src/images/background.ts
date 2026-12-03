@@ -23,6 +23,49 @@ const WHITE_MIN = 235
 const MIN_UNIFORM_EDGE = 0.6
 /** If (almost) everything matches, there is no subject to keep. */
 const MAX_FILLED = 0.97
+/** Looser tolerance for pixels right next to the background (anti-aliased outline). */
+const GROW_TOLERANCE = 2 * TOLERANCE
+const GROW_PASSES = 2
+/** Width (px) of the outline band that gets cleaned of the old background colour. */
+const RING = 3
+
+function touches(mask: Uint8Array, px: number, width: number, n: number): boolean {
+  const x = px % width
+  return !!(
+    (x > 0 && mask[px - 1]) ||
+    (x < width - 1 && mask[px + 1]) ||
+    (px >= width && mask[px - width]) ||
+    (px + width < n && mask[px + width])
+  )
+}
+
+/** Mean colour of subject pixels at least RING px from the background, within a small window. */
+function innerColour(
+  data: Uint8ClampedArray,
+  ring: Uint8Array,
+  px: number,
+  width: number,
+  height: number,
+): number[] | null {
+  const x0 = px % width
+  const y0 = (px / width) | 0
+  const R = RING + 1
+  let r = 0
+  let g = 0
+  let b = 0
+  let count = 0
+  for (let y = Math.max(0, y0 - R); y <= Math.min(height - 1, y0 + R); y++) {
+    for (let x = Math.max(0, x0 - R); x <= Math.min(width - 1, x0 + R); x++) {
+      const q = y * width + x
+      if (ring[q] < RING) continue
+      r += data[q * 4]
+      g += data[q * 4 + 1]
+      b += data[q * 4 + 2]
+      count++
+    }
+  }
+  return count ? [r / count, g / count, b / count] : null
+}
 
 function dist(d: Uint8ClampedArray, i: number, ref: readonly number[]): number {
   const r = d[i] - ref[0]
@@ -97,24 +140,85 @@ export function whitenBackground(p: Pixels): WhitenResult {
   }
   if (tail / n > MAX_FILLED) return flattenedOnly('no_subject')
 
-  // 4. Paint the background white; soften the subject's outline a little
-  //    (pixels next to the background that are still close to its colour).
+  // 4. Grow into the outline: pixels next to the background that are still
+  //    fairly close to its colour are mostly background (anti-aliased edge).
+  for (let pass = 0; pass < GROW_PASSES; pass++) {
+    const grown: number[] = []
+    for (let px = 0; px < n; px++) {
+      if (mask[px] || !touches(mask, px, width, n)) continue
+      if (dist(data, px * 4, ref) <= GROW_TOLERANCE) grown.push(px)
+    }
+    for (const px of grown) mask[px] = 1
+    tail += grown.length
+  }
+
+  // 5. Distance (in pixels, up to RING) from the background for the subject.
+  const ring = new Uint8Array(n).fill(255)
+  head = 0
+  let qt = 0
+  for (let px = 0; px < n; px++) {
+    if (mask[px]) {
+      ring[px] = 0
+      queue[qt++] = px
+    }
+  }
+  while (head < qt) {
+    const px = queue[head++]
+    if (ring[px] >= RING) continue
+    const x = px % width
+    for (const q of [x > 0 ? px - 1 : -1, x < width - 1 ? px + 1 : -1, px - width, px + width]) {
+      if (q < 0 || q >= n || ring[q] !== 255) continue
+      ring[q] = ring[px] + 1
+      queue[qt++] = q
+    }
+  }
+
+  // 6. Decontaminate the outline: an edge pixel is a mix P = a·F + (1−a)·B of
+  //    the subject colour F (taken from pixels a bit further inside) and the old
+  //    background B. Swap the background share for white: P + (1−a)·(255 − B).
+  //    This removes the dark (or coloured) halo left by e.g. a black background.
+  const out = new Uint8ClampedArray(data)
   for (let px = 0; px < n; px++) {
     const i = px * 4
     if (mask[px]) {
-      data[i] = data[i + 1] = data[i + 2] = 255
+      out[i] = out[i + 1] = out[i + 2] = 255
       continue
     }
-    const x = px % width
-    const nearBackground =
-      (x > 0 && mask[px - 1]) || (x < width - 1 && mask[px + 1]) || mask[px - width] || mask[px + width]
-    if (!nearBackground) continue
-    const d = dist(data, i, ref)
-    if (d >= 2 * TOLERANCE) continue
-    const k = ((2 * TOLERANCE - d) / TOLERANCE) * 0.5 // 0..0.5 toward white
-    data[i] += (255 - data[i]) * k
-    data[i + 1] += (255 - data[i + 1]) * k
-    data[i + 2] += (255 - data[i + 2]) * k
+    if (ring[px] >= RING) continue
+    const F = innerColour(data, ring, px, width, height)
+    const P = [data[i], data[i + 1], data[i + 2]]
+    let a: number
+    const fb = F ? [F[0] - ref[0], F[1] - ref[1], F[2] - ref[2]] : null
+    const fbLen2 = fb ? fb[0] * fb[0] + fb[1] * fb[1] + fb[2] * fb[2] : 0
+    if (fb && fbLen2 > 400) {
+      const pb = [P[0] - ref[0], P[1] - ref[1], P[2] - ref[2]]
+      a = (pb[0] * fb[0] + pb[1] * fb[1] + pb[2] * fb[2]) / fbLen2
+    } else {
+      // Subject colour unknown or same as background: use distance only.
+      a = dist(data, i, ref) / (3 * TOLERANCE)
+    }
+    a = Math.min(1, Math.max(0, a))
+    for (let c = 0; c < 3; c++) out[i + c] = P[c] + (1 - a) * (255 - ref[c])
   }
+  data.set(out)
   return { changed: true, filled: tail / n }
+}
+
+/**
+ * Light sharpening (unsharp mask with a 3×3 cross kernel), in place.
+ * `amount` 0..1; edges of the image are left as they are.
+ */
+export function sharpen(p: Pixels, amount: number): void {
+  const { data, width, height } = p
+  const src = new Uint8ClampedArray(data)
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const i = (y * width + x) * 4
+      for (let c = 0; c < 3; c++) {
+        const v = src[i + c]
+        const blur = (src[i - 4 + c] + src[i + 4 + c] + src[i - width * 4 + c] + src[i + width * 4 + c]) / 4
+        data[i + c] = v + amount * (v - blur)
+      }
+    }
+  }
 }

@@ -87,8 +87,8 @@ export function ImagesProvider({ children }: { children: ReactNode }) {
   )
 
   const prepare = useCallback<ImagesContextValue['prepare']>(
-    async (file, kind, { full = true, prefix } = {}) => {
-      const { type, blobs } = await encodeImage(file, full ? [THUMB_SIZE, FULL_SIZE] : [THUMB_SIZE])
+    async (file, kind, { full = true, prefix, sharpen } = {}) => {
+      const { type, blobs } = await encodeImage(file, full ? [THUMB_SIZE, FULL_SIZE] : [THUMB_SIZE], { sharpen })
       const path = newImagePath(userId, kind, extensionFor(type), prefix)
       const files = [{ path, blob: blobs[0] }]
       if (full) files.push({ path: fullPath(path), blob: blobs[1] })

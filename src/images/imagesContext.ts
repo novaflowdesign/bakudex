@@ -14,7 +14,11 @@ export interface ImagesContextValue {
    * Resizes the photo and reserves a path. The thumbnail is visible at once
    * (local preview); `upload` sends the files and is run by the data queue.
    */
-  prepare(file: Blob, kind: ImageKind, options?: { full?: boolean; prefix?: string }): Promise<PreparedImage>
+  prepare(
+    file: Blob,
+    kind: ImageKind,
+    options?: { full?: boolean; prefix?: string; sharpen?: boolean },
+  ): Promise<PreparedImage>
   /** Uploaded attribute symbols (thumbnail paths). */
   attributeIcons: Partial<Record<Attribute, string>>
   setAttributeIcon(attribute: Attribute, file: Blob | null): Promise<void>

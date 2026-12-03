@@ -1,4 +1,4 @@
-import { whitenBackground } from './background'
+import { sharpen, whitenBackground } from './background'
 
 /** Scales (width, height) so the longer side is at most `max`. Never upscales. */
 export function fitWithin(width: number, height: number, max: number): { width: number; height: number } {
@@ -43,7 +43,11 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promi
  * PNG on browsers that cannot encode WebP (transparency is kept either way).
  * The whole picture is kept (no cropping); the UI shows it with `contain`.
  */
-export async function encodeImage(file: Blob, sizes: number[]): Promise<{ type: string; blobs: Blob[] }> {
+export async function encodeImage(
+  file: Blob,
+  sizes: number[],
+  options: { sharpen?: boolean } = {},
+): Promise<{ type: string; blobs: Blob[] }> {
   let decoded: Decoded
   try {
     decoded = await decode(file)
@@ -62,6 +66,12 @@ export async function encodeImage(file: Blob, sizes: number[]): Promise<{ type: 
       if (!ctx) throw new Error('Canvas niedostępny.')
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(decoded.source, 0, 0, width, height)
+      if (options.sharpen) {
+        // After downscaling: a bit stronger for the small thumbnail.
+        const pixels = ctx.getImageData(0, 0, width, height)
+        sharpen(pixels, max <= 256 ? 0.45 : 0.3)
+        ctx.putImageData(pixels, 0, 0)
+      }
       const blob = await toBlob(canvas, type, max <= 256 ? 0.85 : 0.82)
       // Browsers without WebP encoding silently return PNG.
       type = blob.type

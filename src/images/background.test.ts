@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { whitenBackground, type Pixels } from './background'
+import { sharpen, whitenBackground, type Pixels } from './background'
 
 type RGBA = [number, number, number, number]
 
@@ -87,5 +87,38 @@ describe('whitenBackground', () => {
     whitenBackground(p)
     expect(px(p, 20, 20)).toEqual(GREY)
     expect(px(p, 0, 0)).toEqual(WHITE)
+  })
+
+  it('czarne tło: brak ciemnej obwódki na krawędzi (piksele pół na pół z tłem)', () => {
+    const BLACK: RGBA = [0, 0, 0, 255]
+    const p = image(40, 40, BLACK, RED, 16)
+    // 1 px anti-aliased outline: 50% red + 50% black around the square
+    const MIX: RGBA = [110, 20, 20, 255]
+    for (let i = 11; i <= 28; i++) {
+      for (const [x, y] of [[i, 11], [i, 28], [11, i], [28, i]]) p.data.set(MIX, (y * 40 + x) * 4)
+    }
+    whitenBackground(p)
+    const edge = px(p, 11, 20)
+    // was dark (110,20,20); now a light red between red and white, not black
+    expect(edge[0]).toBeGreaterThan(200)
+    expect(edge[1]).toBeGreaterThan(100)
+    expect(px(p, 20, 20)).toEqual(RED) // inside untouched
+    expect(px(p, 0, 0)).toEqual(WHITE)
+  })
+})
+
+describe('sharpen', () => {
+  it('jednolity obraz bez zmian', () => {
+    const p = image(10, 10, GREY)
+    const before = [...p.data]
+    sharpen(p, 0.5)
+    expect([...p.data]).toEqual(before)
+  })
+
+  it('zwiększa kontrast na krawędzi', () => {
+    const p = image(20, 20, [100, 100, 100, 255], [200, 200, 200, 255], 10)
+    sharpen(p, 0.5)
+    expect(px(p, 5, 10)[0]).toBeGreaterThan(200) // bright side of the edge gets brighter
+    expect(px(p, 4, 10)[0]).toBeLessThan(100) // dark side gets darker
   })
 })

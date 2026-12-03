@@ -13,7 +13,7 @@ const IMAGE_KIND: Record<ImageTable, ImageKind> = {
   owned_items: 'owned',
 }
 
-/** Photos of the Bakugan itself get the white-background option; copies and series do not. */
+/** Photos of the Bakugan itself get the white-background option and sharpening; copies and series do not. */
 const WHITEN_TABLES: ReadonlySet<ImageTable> = new Set(['bakugans', 'variants'])
 
 interface Review {
@@ -42,7 +42,9 @@ export function PhotoSheet({
 }) {
   const { setImage, notify } = useData()
   const [confirmRemove, setConfirmRemove] = useState(false)
-  const { pick, busy } = usePhotoUpload((image) => setImage(table, id, image), IMAGE_KIND[table])
+  const { pick, busy } = usePhotoUpload((image) => setImage(table, id, image), IMAGE_KIND[table], {
+    sharpen: WHITEN_TABLES.has(table),
+  })
   const [review, setReview] = useState<Review | null>(null)
   const [checking, setChecking] = useState(false)
   const { failed } = useImages()
