@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/authContext'
+import { XIcon } from '../components/CloseButton'
 import { FileButton } from '../components/PhotoSheet'
 import { useData } from '../data/dataContext'
 import { AttributeIcon } from '../components/VariantThumb'
@@ -100,7 +101,7 @@ function AttributeIconRow({ attribute, label, color }: { attribute: Attribute; l
       <FileButton small label={busy ? '…' : has ? 'Zmień' : 'Wgraj'} disabled={busy} onFile={run} />
       {has && (
         <button className="btn btn--small btn--ghost-danger" disabled={busy} onClick={() => run(null)} aria-label={`Usuń ikonkę ${label}`}>
-          ✕
+          <XIcon />
         </button>
       )}
     </li>

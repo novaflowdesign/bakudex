@@ -1538,3 +1538,43 @@ label.btn {
 .photo-preview--white {
   background: #fff;
 }
+
+/* Close / cancel button: fixed round target, drawn icon centred */
+.close-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text);
+  line-height: 0;
+  cursor: pointer;
+  position: relative;
+}
+.close-btn::after {
+  /* 44 px tap area */
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.close-btn svg {
+  display: block;
+}
+.sheet__header {
+  gap: 12px;
+}
+.sheet__header h3 {
+  min-width: 0;
+}
+.btn > svg {
+  display: block;
+}
+.notes-section {
+  margin-top: 20px;
+}

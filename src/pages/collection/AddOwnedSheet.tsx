@@ -7,6 +7,7 @@ import { AttributeTag } from '../../components/VariantThumb'
 import { useData, type BakuganRef } from '../../data/dataContext'
 import { attributeInfo } from '../../lib/labels'
 import type { Attribute } from '../../progress/types'
+import { CloseButton } from '../../components/CloseButton'
 
 interface Choice {
   bakugan: BakuganRef
@@ -41,9 +42,7 @@ export function AddOwnedSheet({ onClose }: { onClose: () => void }) {
             <span className="add-box__name">
               {choice.name} <AttributeTag attribute={choice.attribute} />
             </span>
-            <button className="icon-btn" onClick={() => setChoice(null)} aria-label="Zmień Bakugana">
-              ✕
-            </button>
+            <CloseButton onClick={() => setChoice(null)} label="Zmień Bakugana" />
           </div>
           <OwnedFields draft={draft} onChange={setDraft} />
           <div className="sheet__actions">

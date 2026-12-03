@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { CloseButton } from './CloseButton'
 
 export function BottomSheet({
   title,
@@ -26,9 +27,7 @@ export function BottomSheet({
       >
         <div className="sheet__header">
           <h3>{title}</h3>
-          <button className="icon-btn" onClick={onClose} aria-label="Zamknij">
-            ✕
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
         {children}
       </div>

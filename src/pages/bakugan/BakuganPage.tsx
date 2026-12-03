@@ -15,6 +15,7 @@ import {
 } from '../../lib/labels'
 import { seriesShort } from '../../lists/lists'
 import type { Attribute } from '../../progress/types'
+import { CloseButton } from '../../components/CloseButton'
 
 const ATTRIBUTE_ORDER = new Map(ATTRIBUTES.map((a, i) => [a.id, i]))
 
@@ -113,12 +114,6 @@ export function BakuganPage() {
                 : 'Liczy się do procentów zgodnie ze statusami wariantów.'}
           </span>
         </div>
-        <NotesEditor
-          key={`notes-${bakugan.id}`}
-          label="Notatka"
-          value={bakugan.notes}
-          onSave={(notes) => updateBakugan(bakugan.id, { notes })}
-        />
       </div>
 
       <h2 className="section-title">Warianty</h2>
@@ -174,6 +169,15 @@ export function BakuganPage() {
           </div>
         ))
       )}
+
+      <div className="form notes-section">
+        <NotesEditor
+          key={`notes-${bakugan.id}`}
+          label="Notatka"
+          value={bakugan.notes}
+          onSave={(notes) => updateBakugan(bakugan.id, { notes })}
+        />
+      </div>
 
       <div className="danger-zone">
         {confirmDelete ? (
@@ -297,9 +301,7 @@ function AddVariant({
     <div className="add-box">
       <div className="add-box__selected">
         <span className="muted small">Wariant bez wystąpienia i bez egzemplarza, np. do ulubionych:</span>
-        <button className="icon-btn" onClick={onDone} aria-label="Anuluj">
-          ✕
-        </button>
+        <CloseButton onClick={onDone} label="Anuluj" />
       </div>
       <div className="attr-grid">
         {attributes.map((id) => {

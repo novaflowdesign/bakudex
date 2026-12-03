@@ -4,6 +4,7 @@ import type { Bakugan } from '../data/types'
 import { ATTRIBUTES, TYPE_LABELS } from '../lib/labels'
 import type { Attribute, BakuganType } from '../progress/types'
 import { AttributeLabel } from './VariantThumb'
+import { CloseButton } from './CloseButton'
 
 type Selection = { kind: 'existing'; bakugan: Bakugan } | { kind: 'new'; name: string; type: BakuganType }
 
@@ -84,9 +85,7 @@ export function BakuganPicker({ placeholder, onPick, doneAttributes }: BakuganPi
             )}
             {selection.kind === 'new' && <span className="muted small"> · nowy</span>}
           </span>
-          <button className="icon-btn" onClick={reset} aria-label="Anuluj">
-            ✕
-          </button>
+          <CloseButton onClick={reset} label="Anuluj" />
         </div>
 
         {selection.kind === 'new' && (
