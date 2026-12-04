@@ -75,7 +75,7 @@ export function ImportSheet({ episodeId, onClose }: { episodeId: string; onClose
 
   if (!candidates) {
     return (
-      <BottomSheet title="Wklej opis walk" onClose={onClose}>
+      <BottomSheet title="Wykryj Bakugany w tekście" onClose={onClose}>
         <p className="muted small">
           Wklej opis odcinka lub walk z Bakugan wiki. Wyszukam pary „atrybut + nazwa”, np. „Darkus Fear
           Ripper”, i pokażę listę do zatwierdzenia.

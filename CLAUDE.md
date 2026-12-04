@@ -190,7 +190,7 @@ Ten sam kod i te same ekrany, inny układ (`@media (min-width: 900px)` w `index.
 ### 3. Odcinek
 - Nagłówek: master set odcinka „X of Y” + pasek.
 - Dodawanie wystąpienia: wyszukiwarka Bakugana z autouzupełnianiem (lub utworzenie nowego) → 6 przycisków atrybutów → gotowe. Cel: kilka sekund na wpis.
-- Druga opcja: „Wklej opis walk” — wklejony tekst z Bakugan wiki, parser (`src/import/parseBrawlText.ts`) wykrywa pary „Atrybut Nazwa” (pomija karty bram typu „Pyrus Normal”), potem lista do zatwierdzenia z oznaczeniem „nowy” / „już w odcinku”. Ręczne dodawanie nie wymaga zatwierdzania.
+- Druga opcja: „Wykryj Bakugany w tekście” (dawniej „Wklej opis walk”) — wklejony tekst z Bakugan wiki, parser (`src/import/parseBrawlText.ts`) wykrywa pary „Atrybut Nazwa” (pomija karty bram typu „Pyrus Normal”), potem lista do zatwierdzenia z oznaczeniem „nowy” / „już w odcinku”. Ręczne dodawanie nie wymaga zatwierdzania.
 - Lista wystąpień liczonych do procentu (miniaturka, nazwa, atrybut):
   - **posiadane**: pełne kolory + zaznaczony tick;
   - **brakujące**: miniaturka w odcieniach szarości (`filter: grayscale(1)`), półprzezroczysta (`opacity` ok. 0.4) + pusty tick;

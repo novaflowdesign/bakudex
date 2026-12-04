@@ -120,7 +120,7 @@ export function EpisodePage() {
 
           <AddAppearance episodeId={episode.id} />
           <button className="btn btn--block btn--outline" onClick={() => setImportOpen(true)}>
-            Wklej opis walk
+            Wykryj Bakugany w tekście
           </button>
         </div>
 
