@@ -13,7 +13,9 @@ import {
   shownBakuganStatus,
   shownVariantStatus,
   TYPE_LABELS,
-  VARIANT_STATUS_LABELS, FINISH_LABELS } from '../../lib/labels'
+  VARIANT_STATUS_LABELS,
+  FINISH_LABELS,
+} from '../../lib/labels'
 import { parsePrice, priceToInput } from '../../lib/price'
 import { seriesShort } from '../../lists/lists'
 import type { Attribute } from '../../progress/types'
@@ -48,7 +50,9 @@ export function BakuganPage() {
       itemsByVariant.set(o.variant_id, list)
     }
     for (const list of itemsByVariant.values()) {
-      list.sort((a, b) => (a.finish === b.finish ? a.created_at.localeCompare(b.created_at) : a.finish === 'standard' ? -1 : 1))
+      list.sort((a, b) =>
+        a.finish === b.finish ? a.created_at.localeCompare(b.created_at) : a.finish === 'standard' ? -1 : 1,
+      )
     }
 
     // Episodes with this Bakugan, grouped by series, each with the attributes seen.
@@ -210,7 +214,7 @@ export function BakuganPage() {
         )}
       </div>
 
-      {openItem && <PositionSheet key={openItem} itemId={openItem} onClose={() => setOpenItem(null)} />}
+      {openItem && <PositionSheet key={openItem} itemId={openItem} mode="edit" onClose={() => setOpenItem(null)} />}
       {photoOpen && (
         <PhotoSheet
           title={`${bakugan.name}: zdjęcie`}
@@ -344,9 +348,7 @@ function NameEditor({ bakugan }: { bakugan: Bakugan }) {
   const [editing, setEditing] = useState(false)
 
   const trimmed = value.trim()
-  const duplicate = data.bakugans.some(
-    (b) => b.id !== bakugan.id && b.name.toLowerCase() === trimmed.toLowerCase(),
-  )
+  const duplicate = data.bakugans.some((b) => b.id !== bakugan.id && b.name.toLowerCase() === trimmed.toLowerCase())
   const error = !trimmed ? 'Nazwa nie może być pusta.' : duplicate ? 'Bakugan o tej nazwie już istnieje.' : null
 
   function commit() {
@@ -440,25 +442,26 @@ function PositionRow({ item, onMore }: { item: OwnedItem; onMore: () => void }) 
       <div className="position__top">
         <FinishTag finish={item.finish} />
         {item.finish === 'translucent' && <span className="muted small">Dodatkowy</span>}
-        <label className="position__price">
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="Cena"
-            value={price}
-            aria-label="Cena (zł)"
-            aria-invalid={parsed === undefined}
-            onChange={(e) => setPrice(e.target.value)}
-            onBlur={() => {
-              if (parsed !== undefined && parsed !== item.price) updateOwnedItem(item.id, { price: parsed })
-            }}
-          />
-          <span className="muted small">zł</span>
-        </label>
+        <span className="position__spacer" />
         <button className="position__more" onClick={onMore} aria-label="Edytuj pozycję (status, wykończenie, usuwanie)">
           ›
         </button>
       </div>
+      <label className="position__price">
+        <input
+          type="text"
+          inputMode="decimal"
+          placeholder="Cena"
+          value={price}
+          aria-label="Cena (zł)"
+          aria-invalid={parsed === undefined}
+          onChange={(e) => setPrice(e.target.value)}
+          onBlur={() => {
+            if (parsed !== undefined && parsed !== item.price) updateOwnedItem(item.id, { price: parsed })
+          }}
+        />
+        <span className="muted small">zł</span>
+      </label>
       {parsed === undefined && <span className="error small">Wpisz kwotę, np. 49,99</span>}
       <input
         type="text"

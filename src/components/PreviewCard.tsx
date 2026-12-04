@@ -19,6 +19,7 @@ export function PreviewCard({
   curiosity,
   details,
   note,
+  noteSlot,
 }: {
   bakugan: Bakugan
   variant: Variant
@@ -29,8 +30,9 @@ export function PreviewCard({
   /** Extra facts next to the status (finish, price, …). */
   details?: ReactNode
   note: string | null
+  /** Replaces the note line (e.g. an inline editor). */
+  noteSlot?: ReactNode
 }) {
-  const { updateVariant } = useData()
   return (
     <div className="preview">
       <VariantThumb name={bakugan.name} attribute={variant.attribute} owned={owned} size={120} paths={paths} />
@@ -39,10 +41,6 @@ export function PreviewCard({
           <span className="preview__name">{bakugan.name}</span>
           <AttributeTag attribute={variant.attribute} />
         </div>
-        <StarButton
-          on={variant.is_favorite}
-          onToggle={() => updateVariant(variant.id, { is_favorite: !variant.is_favorite })}
-        />
       </div>
       <div className="preview__meta">
         <span className={`status-pill${curiosity ? ' status-pill--extra' : ''}`}>
@@ -50,7 +48,12 @@ export function PreviewCard({
         </span>
         {details}
       </div>
-      {note ? <p className="preview__note">{note}</p> : <p className="muted small preview__note--empty">Brak notatki.</p>}
+      {noteSlot ??
+        (note ? (
+          <p className="preview__note">{note}</p>
+        ) : (
+          <p className="muted small preview__note--empty">Brak notatki.</p>
+        ))}
     </div>
   )
 }
@@ -61,5 +64,18 @@ export function EditBakuganButton({ bakuganId, onClose }: { bakuganId: string; o
     <Link className="btn btn--link" to={`/bakugan/${bakuganId}`} onClick={onClose}>
       Edytuj Bakugana
     </Link>
+  )
+}
+
+/** Favourite star for the actions row of a preview sheet. */
+export function FavoriteStar({ variant }: { variant: Variant }) {
+  const { updateVariant } = useData()
+  return (
+    <span className="sheet__star">
+      <StarButton
+        on={variant.is_favorite}
+        onToggle={() => updateVariant(variant.id, { is_favorite: !variant.is_favorite })}
+      />
+    </span>
   )
 }
