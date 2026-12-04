@@ -59,7 +59,7 @@ export function StarIcon() {
  * triangles, a small silver panel; plus a small "+" badge. A simplified icon,
  * not a copy of the toy.
  */
-export function AddBallIcon({ size = 44 }: { size?: number }) {
+export function AddBallIcon({ size = 44, plus = true }: { size?: number; plus?: boolean }) {
   const id = useId()
   const red = `${id}r`
   const yellow = `${id}y`
@@ -102,9 +102,13 @@ export function AddBallIcon({ size = 44 }: { size?: number }) {
       <circle cx="24" cy="24" r="21" fill="none" stroke="#4a060a" strokeWidth="1.4" />
       <ellipse cx="15" cy="11.5" rx="5" ry="2.4" fill="#fff" opacity="0.45" transform="rotate(-30 15 11.5)" />
       {/* "+" badge */}
-      <circle cx="39.5" cy="39.5" r="7.5" fill="#14141c" />
-      <circle cx="39.5" cy="39.5" r="6.2" fill="#f5b301" />
-      <path d="M39.5 36.2v6.6M36.2 39.5h6.6" stroke="#1a1a1a" strokeWidth="2.1" strokeLinecap="round" />
+      {plus && (
+        <>
+          <circle cx="39.5" cy="39.5" r="7.5" fill="#14141c" />
+          <circle cx="39.5" cy="39.5" r="6.2" fill="#f5b301" />
+          <path d="M39.5 36.2v6.6M36.2 39.5h6.6" stroke="#1a1a1a" strokeWidth="2.1" strokeLinecap="round" />
+        </>
+      )}
     </svg>
   )
 }

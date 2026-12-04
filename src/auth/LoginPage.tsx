@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import { AddBallIcon } from '../components/TabIcons'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './authContext'
 
@@ -33,6 +34,9 @@ export function LoginPage() {
 
   return (
     <main className="login">
+      <div className="login__logo">
+        <AddBallIcon size={96} plus={false} />
+      </div>
       <h1 className="login__title">Bakudex</h1>
       <form className="login__form" onSubmit={handleSubmit}>
         <label>

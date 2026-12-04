@@ -96,6 +96,14 @@ input {
   margin: 0 auto;
   padding: 16px;
 }
+.login__logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.login__logo svg {
+  filter: drop-shadow(0 8px 20px rgb(216 31 38 / 0.35));
+}
 .login__title {
   text-align: center;
   font-size: 2rem;
