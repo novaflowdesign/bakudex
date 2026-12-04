@@ -67,6 +67,7 @@ export function AppearanceSheet({ item, onClose }: { item: AppearanceView; onClo
         }
       />
       <div className="sheet__actions preview-actions">
+        <FavoriteStar variant={variant} />
         <EditBakuganButton bakuganId={bakugan.id} onClose={onClose} />
         {confirmDelete ? (
           <button
@@ -83,7 +84,6 @@ export function AppearanceSheet({ item, onClose }: { item: AppearanceView; onClo
             Usuń z odcinka
           </button>
         )}
-        <FavoriteStar variant={variant} />
       </div>
       {confirmDelete && (
         <p className="muted small">Usunięcie wystąpienia nie usuwa Bakugana ani posiadanych egzemplarzy.</p>

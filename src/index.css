@@ -2115,7 +2115,7 @@ label.btn {
 /* Preview sheets: buttons fill exactly the width of the card above */
 .preview-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr 44px;
+  grid-template-columns: 44px 1fr 1fr;
   margin-top: 0;
 }
 .preview-actions .btn {

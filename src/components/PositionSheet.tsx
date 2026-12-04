@@ -82,9 +82,9 @@ export function PositionSheet({
           }
         />
         <div className="sheet__actions preview-actions">
+          <FavoriteStar variant={variant} />
           <EditBakuganButton bakuganId={bakugan.id} onClose={onClose} />
           {remove}
-          <FavoriteStar variant={variant} />
         </div>
         {lastWarning}
       </BottomSheet>
