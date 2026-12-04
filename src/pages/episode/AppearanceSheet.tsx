@@ -66,7 +66,7 @@ export function AppearanceSheet({ item, onClose }: { item: AppearanceView; onClo
           )
         }
       />
-      <div className="sheet__actions">
+      <div className="sheet__actions preview-actions">
         <EditBakuganButton bakuganId={bakugan.id} onClose={onClose} />
         {confirmDelete ? (
           <button

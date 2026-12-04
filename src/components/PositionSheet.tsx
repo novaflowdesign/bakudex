@@ -81,7 +81,7 @@ export function PositionSheet({
             </>
           }
         />
-        <div className="sheet__actions">
+        <div className="sheet__actions preview-actions">
           <EditBakuganButton bakuganId={bakugan.id} onClose={onClose} />
           {remove}
           <FavoriteStar variant={variant} />

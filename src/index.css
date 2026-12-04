@@ -2112,3 +2112,12 @@ label.btn {
   margin: 0;
   background: var(--surface);
 }
+/* Preview sheets: buttons fill exactly the width of the card above */
+.preview-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 44px;
+  margin-top: 0;
+}
+.preview-actions .btn {
+  padding: 0 10px;
+}
